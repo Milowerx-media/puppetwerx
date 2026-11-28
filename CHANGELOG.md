@@ -1,0 +1,33 @@
+# Changelog
+
+## 0.5.1 (2026-11-28)
+- Renamed from Puppet Studio to Puppetwerx. Saved projects and project files carry over.
+
+## 0.5.0 (2026-11-28)
+- Multi-view photo puppets: front, 3/4, side, back 3/4 and back, each cut out and rigged on its own
+- Mirror a view to make the missing side
+- Head turn, Turn around (7) and Spin (8) switch between views with a short blend
+- View row in Animate to choose the angle on each key
+- Per-view limb hiding and alignment against the Front view
+- Bull example puppet, opened the first time and under Project > Open the bull puppet
+- Fixed: photo puppets were not restored after a refresh
+- Version number in the top bar
+
+## 0.4.0
+- Jaw opens for lip sync on photo puppets, with a mouth behind it
+- Eyelids blink on photo puppets
+- Animate tab: timeline, keys, tweens, ease, onion skin, video export
+- Every part is a symbol with its own frames (Loop, Play once, Single frame)
+- Auto lip-sync from a soundtrack, and recorded takes can be turned into keys
+
+## 0.3.0
+- Photo tab: loop, auto cut out, Keep, Remove and Magic erase
+- Joints found automatically from the cutout
+- Soft bend deformation for drawn and photo puppets
+
+## 0.2.0
+- Performance recording, playback and video export
+- Lip sync from audio files and the microphone, camera face tracking
+
+## 0.1.0
+- Drawing tools, part layers, auto-rig with IK, Perform mode and triggers
