@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.0 (2026-11-28)
+- Feet stay planted in Perform while the body moves (Behaviours, Feet stay planted). Camera control of the legs is now off by default
+- Body tracking loads a second way if the first fails, draws the skeleton it sees over the camera picture, and says whether it can see your arms
+- Right-click a bone in Rig and choose Add a joint here to split it in two
+- Mouth shapes window: live mouth shape, tweak each shape, add new ones from presets (Uh, M B P, F V, S, L, D T N, Oh, W, R, Th), choose which sound shows each, and set in-betweens
+
+## 0.8.0 (2026-11-28)
+- Undo and redo now cover timeline keys and rig changes
+- Right-click the timeline (press and hold on iPad) to delete, copy, paste, tween or ease keys, insert or remove frames, or clear a row
+- A label shows which joint you are pointing at or dragging, and its row lights up in the Rig list
+- Handles are colour-coded: body joints (teal), eyes, brows and hair (gold), mouth and jaw (pink), extra bones (purple)
+- Joints you move in Rig stay moved and the rig updates from there, with Update rig and Reset joints buttons
+
 ## 0.7.0 (2026-11-28)
 - Webcam body tracking: your arms and legs move the puppet's, and leaning tilts its body. Works on your own site; the camera is blocked inside Claude
 - Right-click the stage in Rig (press and hold on iPad), or use + Add bone, to add a bone anywhere

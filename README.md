@@ -27,7 +27,7 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 **Perform**
 - The pointer steers the head and eyes; drag hands and feet with one or more fingers
 - Triggers for wave, jump, nod, surprise, shrug, talk, turn around and spin
-- Lip sync from an audio file or the microphone
+- Lip sync from an audio file or the microphone, with a Mouth shapes window for building phonemes and in-betweens
 - Webcam tracking of your face and body: head, blinks, brows, gaze and mouth, plus arms, legs and lean
 - Record takes and export them as video with sound
 

@@ -47,6 +47,30 @@ button{cursor:pointer}
 .mi:hover{background:var(--bg)}.mi[disabled]{opacity:.4;pointer-events:none}
 .mi .ck{display:inline-block;width:18px;color:var(--acc);font-weight:700}
 .msep{border-top:1px solid var(--line);margin:5px 4px}
+.fwin{position:fixed;right:330px;top:70px;width:min(370px,calc(100vw - 16px));max-height:calc(100vh - 90px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);z-index:45;display:flex;flex-direction:column}
+.fwin[hidden]{display:none}
+.fwh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);cursor:move;touch-action:none}
+.fwb{overflow:auto;padding:12px 14px}
+.fwb h4{margin:14px 0 6px}
+.mwlive{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px}
+.mwlive canvas{width:150px;height:104px;border-radius:10px;border:1px solid var(--line)}
+.mwnow{font-size:22px;font-weight:700}
+.mwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.mwgrid button{border:1px solid var(--line);background:var(--raise);border-radius:10px;padding:4px;display:grid;gap:1px;text-align:center}
+.mwgrid canvas{width:100%;aspect-ratio:120/84;border-radius:6px}
+.mwgrid b{font-size:13px}.mwgrid small{font-size:11px;color:var(--muted)}
+.mwgrid button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.mwgrid button.live{background:color-mix(in srgb,var(--bone) 16%,var(--raise))}
+.rule{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0}.rule select{min-height:36px;padding:0 6px;font-size:13px;max-width:112px}.rule span{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.fwin{right:8px;left:8px;width:auto;top:auto;bottom:8px;max-height:70vh}}
+.mh{font-size:12px;color:var(--muted);padding:6px 10px 4px}
+.tip{position:fixed;z-index:58;pointer-events:none;background:var(--raise);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap}
+.tip[hidden]{display:none}
+.tip::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;background:inherit;border-right:2px solid;border-bottom:2px solid;border-color:inherit;transform:rotate(45deg)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.rl [data-rid]{padding:2px 4px;border-radius:6px;transition:background .15s}.rl [data-rid].hl{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.rl small{color:var(--muted);font-size:11px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .ctx{position:fixed;display:block;min-width:230px;z-index:55}.ctx[hidden]{display:none}
 .cbr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.cbr small{display:block;color:var(--muted);font-size:12px}.cbr .ib{min-height:36px;padding:0 9px;font-size:13px}
 .mi>span:first-child{display:flex;align-items:baseline}
@@ -86,6 +110,7 @@ body:not([data-mode=draw]) #tools{display:none}
 #stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .hud{position:absolute;left:12px;top:10px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:5px 10px;border-radius:8px;pointer-events:none;max-width:calc(100% - 24px)}
 .zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}
+#camov{position:absolute;right:10px;top:10px;width:160px;border-radius:10px;transform:scaleX(-1);display:none;pointer-events:none}
 #cam{position:absolute;right:10px;top:10px;width:160px;border-radius:10px;transform:scaleX(-1);display:none;border:2px solid var(--acc)}
 #panel{grid-area:panel;overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:4px 14px 20px}
 .pn{display:none}
@@ -182,7 +207,7 @@ body[data-mode=animate] #atl{display:block}
 </head>
 <body data-mode="draw">
 <header class="top">
- <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#ff5a36"/><rect x="10" y="17" width="12" height="11" rx="4" fill="#14a395"/><path d="M16 3V0M9 5 7 2M23 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Puppetwerx</span><small class="ver" title="Puppetwerx version">v0.7.0</small></div>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#ff5a36"/><rect x="10" y="17" width="12" height="11" rx="4" fill="#14a395"/><path d="M16 3V0M9 5 7 2M23 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Puppetwerx</span><small class="ver" title="Puppetwerx version">v0.9.0</small></div>
  <nav class="menubar" id="menubar" aria-label="Menus"></nav>
  <span class="projname" id="projname"></span>
  <nav class="tabs" role="group" aria-label="Mode">
@@ -203,6 +228,7 @@ body[data-mode=animate] #atl{display:block}
   <canvas id="stage"></canvas>
   <div class="hud" id="hud"></div>
   <video id="cam" playsinline muted></video>
+  <canvas id="camov" aria-hidden="true"></canvas>
   <div class="zoom">
    <button class="ib" id="zout" aria-label="Zoom out">−</button>
    <button class="ib" id="zfit">Fit</button>
@@ -287,7 +313,12 @@ body[data-mode=animate] #atl{display:block}
    </div>
    <h3>Auto-rig</h3>
    <p class="note">Finds every joint where parts overlap, builds the bone chain, sets up arm and leg IK and the face controls.</p>
-   <button class="ib pri big" id="autorig">Auto-rig puppet</button>
+   <button class="ib pri big" id="autorig">Update rig</button>
+   <div class="btns" style="margin-top:6px"><button class="ib" id="rig-reset">Reset joints to automatic</button></div>
+   <p class="note">Joints you drag stay where you put them, and the rig updates as soon as you let go. Update rig rebuilds it after you redraw parts. Reset puts every joint back where the app first found it.</p>
+   <h3>What the handles are</h3>
+   <div class="legend"><span><i style="background:#14a395"></i>Body joints</span><span><i style="background:#d99a00"></i>Eyes, brows, hair</span><span><i style="background:#e0457b"></i>Mouth and jaw</span><span><i style="background:#7c5cff"></i>Extra bones</span></div>
+   <p class="note">Point at any handle (or touch and drag it) to see its name. Its row lights up in the list below.</p>
    <h3>Result</h3>
    <div class="rl" id="riglist"></div>
    <h3>Adjust</h3>
@@ -336,7 +367,7 @@ body[data-mode=animate] #atl{display:block}
    <p class="note">Slide left to ease in (start slow), right to ease out (end slow).</p>
    <h3>Sound and lip sync</h3>
    <p class="note" id="an-snd"></p>
-   <div class="btns"><button class="ib" id="an-load">Load audio…</button><button class="ib" id="an-usesnd">Use as soundtrack</button><button class="ib pri" id="an-lip">Auto lip-sync</button></div>
+   <div class="btns"><button class="ib" id="an-load">Load audio…</button><button class="ib" id="an-usesnd">Use as soundtrack</button><button class="ib pri" id="an-lip">Auto lip-sync</button><button class="ib" data-mouthwin>Mouth shapes…</button></div>
    <h3>From a performance</h3>
    <p class="note">Turn a take recorded in Perform into keys you can edit frame by frame.</p>
    <button class="ib" id="an-bake">Bake a take into keys</button>
@@ -355,7 +386,9 @@ body[data-mode=animate] #atl{display:block}
     <button class="ib" id="in-mic">Microphone</button>
     <button class="ib" id="in-audio">Audio file…</button>
     <button class="ib" id="in-play" disabled>Play audio</button>
+    <button class="ib" data-mouthwin>Mouth shapes…</button>
    </div>
+   <p class="note" id="bodystat"></p>
    <p class="note" id="instatus">Move the pointer to steer the head and eyes. Drag a hand or foot to pose it; several fingers can drag at once.</p>
    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
    <p class="note" id="visemeo">Mouth: Rest</p>
@@ -379,7 +412,8 @@ body[data-mode=animate] #atl{display:block}
    <label class="chk"><input type="checkbox" id="b-mirror" checked> Mirror camera</label>
    <label class="chk"><input type="checkbox" id="b-turn" checked> Head turn switches views</label>
    <label class="chk"><input type="checkbox" id="b-tarms" checked> Camera moves the arms</label>
-   <label class="chk"><input type="checkbox" id="b-tlegs" checked> Camera moves the legs</label>
+   <label class="chk"><input type="checkbox" id="b-tlegs"> Camera moves the legs</label>
+   <label class="chk"><input type="checkbox" id="b-plant" checked> Feet stay planted</label>
    <h3>Background</h3>
    <div class="bgs" id="bgs"></div>
   </div>
@@ -413,6 +447,20 @@ body[data-mode=animate] #atl{display:block}
 </footer>
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle"></h2><div id="mbody"></div><div class="mbtns" id="mbtns"></div></div></div>
 <div id="ctx" class="mdd ctx" hidden></div>
+<div id="mouthwin" class="fwin" hidden role="dialog" aria-label="Mouth shapes">
+ <div class="fwh" id="mw-head"><b>Mouth shapes</b><button class="ib" id="mw-close" aria-label="Close">×</button></div>
+ <div class="fwb">
+  <div class="mwlive"><canvas id="mw-live" width="150" height="104"></canvas><div><div class="note">Showing now</div><div id="mw-now" class="mwnow">Rest</div><div class="meter"><i id="mw-meter"></i></div><div class="note" id="mw-src">Play audio, use the mic, or press Talk in Perform to see it change.</div></div></div>
+  <div class="mwgrid" id="mw-grid"></div>
+  <div class="row" style="flex-wrap:wrap"><select id="mw-preset" class="ib" aria-label="Shape to add"></select><button class="ib" id="mw-add">+ New shape</button><button class="ib" id="mw-dup">Duplicate</button><button class="ib" id="mw-del">Delete</button></div>
+  <div id="mw-edit"></div>
+  <h4>In-betweens</h4>
+  <label class="chk"><input type="checkbox" id="mw-inb" checked> Show an in-between shape for a moment when the mouth changes</label>
+  <div id="mw-rules"></div>
+  <div class="btns"><button class="ib" id="mw-addrule">+ Add in-between</button><button class="ib" id="mw-suggest">Suggest in-betweens</button></div>
+ </div>
+</div>
+<div id="tip" class="tip" hidden></div>
 <div id="toast" role="status"></div>
 <input type="file" id="f-proj" accept=".json,application/json" hidden>
 <input type="file" id="f-img" accept="image/*" hidden>
@@ -460,7 +508,7 @@ for(const k in MIRROR)MIRROR[MIRROR[k]]=k;
 const P={};
 for(const r of ROLES){const p={role:r,frames:{},edit:r.vis?'rest':'main',visible:true,pivot:null,tip:null,cen:null,ink:false};
  if(r.vis){VIS.forEach(([k])=>p.frames[k]=mk());p.order=VIS.map(v=>v[0]);p.names=Object.fromEntries(VIS)}else{p.frames.main=mk();p.order=['main'];p.names={main:'Frame 1'}}P[r.id]=p}
-function resetFrames(p){const base=p.role.vis?VIS.map(v=>v[0]):['main'];for(const k of Object.keys(p.frames))if(!base.includes(k))delete p.frames[k];for(const k of base)p.frames[k].getContext('2d').clearRect(0,0,DOC,DOC);p.order=base.slice();p.names=p.role.vis?Object.fromEntries(VIS):{main:'Frame 1'};p.edit=base[0]}
+function resetFrames(p){if(p.role.vis)p.meta={};const base=p.role.vis?VIS.map(v=>v[0]):['main'];for(const k of Object.keys(p.frames))if(!base.includes(k))delete p.frames[k];for(const k of base)p.frames[k].getContext('2d').clearRect(0,0,DOC,DOC);p.order=base.slice();p.names=p.role.vis?Object.fromEntries(VIS):{main:'Frame 1'};p.edit=base[0]}
 const layerCanvas=(p,k=p.edit)=>p.frames[k];
 const ROLE_IDX={};ROLES.forEach((r,i)=>ROLE_IDX[r.id]=i);
 const BODY=new Set(['torso','head','armLU','armLL','handL','armRU','armRL','handR','legLU','legLL','legRU','legRL']);
@@ -485,7 +533,7 @@ const BR={
 };
 const S={mode:'draw',tool:'brush',brush:'ink',color:'#2b2523',size:10,opacity:1,smooth:.45,tol:48,
  pressure:true,mirror:false,pencil:false,dim:true,fillShape:false,sample:true,active:'head',bones:true,bg:'#fffdf9',soft:true,softness:.45,onion:true};
-const B={blink:true,breathe:true,hair:true,spring:true,handles:true,camMirror:true,turn:true,trackArms:true,trackLegs:true};
+const B={blink:true,breathe:true,hair:true,spring:true,handles:true,camMirror:true,turn:true,trackArms:true,trackLegs:false,plant:true};
 const view={s:1,x:0,y:0,fitted:false};
 const stage=$('#stage'),ctx=stage.getContext('2d'),wrap=$('#wrap');
 const sc=mk(),sctx=sc.getContext('2d');
@@ -518,6 +566,7 @@ function autoRig(quiet){
   p.cen={x:m.cx,y:m.cy};
   if(r.kind==='root'){p.pivot={x:m.cx,y:(m.bb[3]+.5)*MSC-((m.bb[3]-m.bb[1])*MSC*.12)}}
   else if(r.kind==='feature'){p.pivot={x:m.cx,y:m.cy}}
+  if(RIGFIX[r.id]&&r.kind!=='bone'&&r.kind!=='hair')p.pivot={...RIGFIX[r.id]};
   else{
    const pm=M[r.parent];let piv=null;
    if(pm&&pm.n){let c=0,sx=0,sy=0,miny=MS;
@@ -528,7 +577,7 @@ function autoRig(quiet){
       if(dd<best-1){best=dd;ax=x;ay=y;k=1}else if(Math.abs(dd-best)<=1){ax+=x;ay+=y;k++}}
      piv={x:(ax/k+.5)*MSC,y:(ay/k+.5)*MSC}}}
    else piv={x:m.cx,y:(m.bb[1]+.5)*MSC};
-   p.pivot=piv;
+   if(RIGFIX[r.id])piv={...RIGFIX[r.id]};p.pivot=piv;
    let far=-1,fx=0,fy=0;for(let i=0;i<MS*MS;i++)if(m.m[i]){const x=(i%MS+.5)*MSC,y=(((i/MS)|0)+.5)*MSC;const dd=(x-piv.x)**2+(y-piv.y)**2;if(dd>far){far=dd;fx=x;fy=y}}
    p.tip={x:fx,y:fy};
   }
@@ -540,7 +589,7 @@ function autoRig(quiet){
 function limbCount(){let n=0;for(const k in LIMBS){const L=LIMBS[k];if(P[L.u].pivot&&P[L.l].pivot&&(L.e&&P[L.e].pivot||P[L.l].tip))n++}return n}
 function renderRigList(){
  const el=$('#riglist');
- const rows=ROLES.slice().reverse().filter(r=>!r.internal).map(r=>{const p=P[r.id];const s=r.custom?'<span class="ok">extra bone</span>':PUP.photo&&BODY.has(r.id)?(r.id.startsWith('hand')?'<span class="no">part of forearm</span>':'<span class="ok">from photo</span>'):!p.ink?'<span class="no">empty</span>':p.pivot?'<span class="ok">rigged</span>':'<span class="no">not rigged</span>';return`<span>${r.name}</span>${s}`});
+ const rows=ROLES.slice().reverse().filter(r=>!r.internal).map(r=>{const p=P[r.id];const dot=r.custom?'#7c5cff':r.id==='mouth'?FACECOL.mouth:r.kind==='feature'?FACECOL.eyes:'#14a395';const s=r.custom?'<span class="ok">extra bone</span>':PUP.photo&&BODY.has(r.id)?(r.id.startsWith('hand')?'<span class="no">part of forearm</span>':'<span class="ok">from photo</span>'):!p.ink?'<span class="no">empty</span>':p.pivot?'<span class="ok">rigged</span>':'<span class="no">not rigged</span>';return`<span data-rid="${r.id}"><i class="dot" style="background:${dot}"></i>${r.name}${RIGFIX[r.id]?' <small>(moved)</small>':''}</span><span data-rid="${r.id}">${s}</span>`});
  rows.push(`<span><b>IK limbs</b></span><span class="ok">${limbCount()} of 4</span>`);
  el.innerHTML=rows.join('');
  $('#flips').innerHTML=Object.entries(LIMBS).map(([k,L])=>`<button class="ib" data-flip="${k}" aria-pressed="${flip[k]}">${L.name}: ${flip[k]?'bend in':'bend out'}</button>`).join('');
@@ -574,7 +623,7 @@ function drawPuppet(c,V,pose,W){
  c.setTransform(1,0,0,1,0,0);
 }
 const visInk={};function hasInk(p,k){return visInk[k]!==false}
-function refreshVisInk(){for(const[k]of VIS)visInk[k]=mask(P.mouth.frames[k]).n>0}
+function refreshVisInk(){for(const k of P.mouth.order)visInk[k]=mask(P.mouth.frames[k]).n>0}
 
 /* ---------- drawing ---------- */
 const U=[],R=[];
@@ -582,8 +631,8 @@ function snap(id,key){return{id,key,data:P[id].frames[key].getContext('2d').getI
 function pushUndo(p){U.push(snap(p.role.id,p.edit));if(U.length>25)U.shift();R.length=0;undoBtns()}
 function restore(s,to,from){const p=P[s.id];to.push(snap(s.id,s.key));p.frames[s.key].getContext('2d').putImageData(s.data,0,0);
  if(p.role.vis)p.edit=s.key;afterEdit(p)}
-function undo(){const s=U.pop();if(s)restore(s,R);undoBtns()}
-function redo(){const s=R.pop();if(s)restore(s,U);undoBtns()}
+function undo(){const s=U.pop();if(s){if(s.type){R.push(snapState(s.type));applyState(s);toast(s.type==='anim'?'Undid a timeline change':'Undid a rig change')}else restore(s,R)}undoBtns()}
+function redo(){const s=R.pop();if(s){if(s.type){U.push(snapState(s.type));applyState(s)}else restore(s,U)}undoBtns()}
 function undoBtns(){$('#undo').disabled=!U.length;$('#redo').disabled=!R.length}
 function afterEdit(p){touch(p);updateInk(p);if(p.role.vis)refreshVisInk();thumb(p);if(rigged)autoRig(true);scheduleSave()}
 
@@ -697,7 +746,7 @@ function floodFill(p,c,pt){
 /* ---------- sample puppet ---------- */
 function drawStarter(){
  const ink='#2b2523',skin='#f4b994',shirt='#ff6b4a',pants='#33467a',hair='#3a2a22',shoe='#2b2523',mouthC='#5a1f1f';
- clearCustom();for(const r of ROLES)resetFrames(P[r.id]);anim.tracks={};anim.f=0;
+ clearCustom();RIGFIX={};for(const r of ROLES)resetFrames(P[r.id]);anim.tracks={};anim.f=0;
  const g=(id,k='main')=>{const x=P[id].frames[k].getContext('2d');x.lineJoin=x.lineCap='round';return x};
  const cap=(x,a,b,w,f)=>{x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineWidth=w+10;x.strokeStyle=ink;x.stroke();x.lineWidth=w;x.strokeStyle=f;x.stroke()};
  const blob=(x,fn,f,lw=5)=>{x.beginPath();fn();x.fillStyle=f;x.fill();x.lineWidth=lw;x.strokeStyle=ink;x.stroke()};
@@ -762,6 +811,7 @@ function performPose(dt,now){
   turn=clamp(dx,-1,1);nod=clamp(dy,-1,1);tilt=-turn*.12;gx=clamp(dx*1.6,-1,1);gy=clamp(dy*1.6,-1,1);
  }
  if(audioLive()){const a=lip.cur;vis=a.vis;open=a.open}
+ if(mwHold&&!$('#mouthwin').hidden&&!audioLive()){vis=mwSel;open=.6}
  // triggers
  let rootY=0,headSc=1;const ovr={};
  for(let i=trig.length-1;i>=0;i--){const T=trig[i],u=(now-T.t0)/T.dur;if(u>=1){trig.splice(i,1);continue}
@@ -804,9 +854,10 @@ function performPose(dt,now){
  let W0=worldM(pose);const BT=bodyTargets(W0);if(BT.__lean){pose.rot.torso=(pose.rot.torso||0)+BT.__lean*.6;W0=worldM(pose)}const Mt=W0.torso;
  for(const kk in LIMBS){if(!limbReady(kk))continue;const T=LT[kk];const L=LIMBS[kk];
   const re=restEff(kk);const restW=Mt.transformPoint(new DOMPoint(re.x,re.y));
-  const bt=BT[kk];T.sg=null;
+  const bt=BT[kk];T.sg=null;const plant=B.plant&&kk.startsWith('leg')&&rootY>-2;
   if(ovr[kk]){T.x=lerp(T.on?T.x:restW.x,ovr[kk].x,.35);T.y=lerp(T.on?T.y:restW.y,ovr[kk].y,.35);T.on=true}
   else if(bt&&!T.drag){T.x=lerp(T.on?T.x:restW.x,bt.x,.45);T.y=lerp(T.on?T.y:restW.y,bt.y,.45);T.on=true;T.sg=bt.sg}
+  else if(plant&&!T.drag){T.x=T.on?lerp(T.x,re.x,1-Math.exp(-dt*14)):re.x;T.y=T.on?lerp(T.y,re.y,1-Math.exp(-dt*14)):re.y;T.on=true}
   else if(!T.drag&&T.on&&B.spring){T.x=lerp(T.x,restW.x,1-Math.exp(-dt*5));T.y=lerp(T.y,restW.y,1-Math.exp(-dt*5));if(Math.hypot(T.x-restW.x,T.y-restW.y)<1)T.on=false}
   if(T.on)solveIK(kk,T,Mt,pose,T.sg);
   else{const sw=Math.sin(tsec*1.3+(L.sign>0?0:1.7))*.025*(kk.startsWith('arm')?1:0);pose.rot[L.u]=sw;pose.rot[L.l]=sw*.6}
@@ -827,9 +878,10 @@ function analyze(now){
  an.getByteFrequencyData(lip.fbuf);const hz=AC.sampleRate/an.fftSize;let lo=0,mid=0,hi=0;
  lip.fbuf.forEach((v,i)=>{const f=i*hz;if(f>90&&f<800)lo+=v;else if(f<2500)mid+=v;else if(f<8000)hi+=v});
  const open=clamp((rms-.015)*7,0,1);$('#meter').style.width=(open*100).toFixed(0)+'%';
- let vis='rest';
- if(open>.08){const tot=lo+mid+hi+1;if(hi/tot>.28)vis='ee';else if(lo/tot>.62&&open<.6)vis='oo';else vis='ah'}
- if(vis!==lip.cur.vis){if(now<lip.hold&&vis!=='rest')vis=lip.cur.vis;else lip.hold=now+70}
+ let vis=shapeFor(classifySound(open,lo,mid,hi));
+ if(lip.viaUntil&&now<lip.viaUntil){lip.cur.open=open;return}
+ if(lip.pending){vis=lip.pending;lip.pending=null;lip.viaUntil=0;lip.cur={vis,open};lip.hold=now+70;return}
+ if(vis!==lip.cur.vis){if(now<lip.hold&&vis!==shapeFor('silence')){vis=lip.cur.vis}else{const via=inbetween(lip.cur.vis,vis);if(via){lip.pending=vis;lip.viaUntil=now+70;lip.cur={vis:via,open};return}lip.hold=now+70}}
  lip.cur={vis,open};
 }
 async function toggleMic(){
@@ -847,16 +899,17 @@ function playAudio(on){ensureAC();if(aud.src){try{aud.src.onended=null;aud.src.s
 const face={on:false,lm:null,data:null,last:-1};
 async function toggleCam(){
  const v=$('#cam');
- if(face.on){face.on=false;face.data=null;if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display='none';$('#in-cam').textContent='Camera tracking';$('#in-cam').setAttribute('aria-pressed','false');return}
+ if(face.on){face.on=false;face.data=null;if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display='none';$('#camov').style.display='none';$('#bodystat').textContent='';$('#in-cam').textContent='Camera tracking';$('#in-cam').setAttribute('aria-pressed','false');return}
  try{
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});
-  v.srcObject=stream;await v.play();v.style.display='block';status('Loading face tracker…');
+  v.srcObject=stream;await v.play();v.style.display='block';$('#camov').style.display='block';status('Loading face and body trackers…');
   if(!face.lm){const ver='0.10.14';
    const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+ver+'/vision_bundle.mjs');
    const fs=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+ver+'/wasm');
    face.lm=await vision.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'GPU'},outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true,runningMode:'VIDEO',numFaces:1})}
-   try{body.lm=await vision.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1})}catch(err){body.lm=null}
-  face.on=true;$('#in-cam').textContent='Camera on';$('#in-cam').setAttribute('aria-pressed','true');status(body.lm?'Tracking is live: face (head, blinks, brows, gaze, mouth) and body (arms, legs, lean). Stand back so the camera sees your arms.':'Face tracking is live: head turn, tilt, blinks, brows, gaze and mouth. Body tracking could not load.');
+   const poseOpts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
+   body.err='';try{body.lm=await vision.PoseLandmarker.createFromOptions(fs,poseOpts('GPU'))}catch(err){try{body.lm=await vision.PoseLandmarker.createFromOptions(fs,poseOpts('CPU'))}catch(err2){body.lm=null;body.err=String(err2&&err2.message||err2)}}
+  face.on=true;$('#in-cam').textContent='Camera on';$('#in-cam').setAttribute('aria-pressed','true');status(body.lm?'Tracking is live: face and body. Stand back so the camera sees your shoulders and hands. The skeleton on the camera picture shows what it sees.':'Face tracking is live. Body tracking could not load'+(body.err?' ('+body.err+')':'')+'.');
  }catch(e){if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display='none';
   status('The camera is blocked in this view. Host this app on its own site (for example GitHub Pages) to use face tracking. The pointer and triggers work here.')}
 }
@@ -918,13 +971,14 @@ async function exportVideo(base,durMs,poseAt,audioBuf,btn){
 }
 
 /* ---------- project save / load ---------- */
-function serialize(){const parts={};for(const r of ROLES){const p=P[r.id];const fr={};for(const k in p.frames)fr[k]=p.ink?p.frames[k].toDataURL('image/png'):null;parts[r.id]={frames:fr,visible:p.visible,order:p.order,names:p.names}}
- return{app:'puppet-studio',v:3,customBones:CB.map(c=>({id:c.id,name:c.name,parent:c.parent,dangle:c.dangle,pos:c.pos})),meta:{id:proj.id,name:proj.name,dirty:proj.dirty},parts,flip,bg:S.bg,rigged,soft:S.soft,softness:S.softness,pup:PUP.photo&&PUP.img?{img:PUP.img.toDataURL('image/png'),joints:PUP.joints,face:PUP.face}:null,views:PUP.photo&&VIEWS.length?serializeViews():null,vSel,anim:{fps:anim.fps,len:anim.len,tracks:anim.tracks},takes:takes.map(t=>({name:t.name,dur:t.dur,frames:t.frames}))}}
+function serialize(){const parts={};for(const r of ROLES){const p=P[r.id];const fr={};for(const k in p.frames)fr[k]=p.ink?p.frames[k].toDataURL('image/png'):null;parts[r.id]={frames:fr,visible:p.visible,order:p.order,names:p.names,meta:p.meta||null}}
+ return{app:'puppet-studio',v:3,lip:{inb:LIP.inb,rules:LIP.rules},rigFix:RIGFIX,customBones:CB.map(c=>({id:c.id,name:c.name,parent:c.parent,dangle:c.dangle,pos:c.pos})),meta:{id:proj.id,name:proj.name,dirty:proj.dirty},parts,flip,bg:S.bg,rigged,soft:S.soft,softness:S.softness,pup:PUP.photo&&PUP.img?{img:PUP.img.toDataURL('image/png'),joints:PUP.joints,face:PUP.face}:null,views:PUP.photo&&VIEWS.length?serializeViews():null,vSel,anim:{fps:anim.fps,len:anim.len,tracks:anim.tracks},takes:takes.map(t=>({name:t.name,dur:t.dur,frames:t.frames}))}}
 async function loadProject(o){
  if(!o||o.app!=='puppet-studio')throw new Error('Not a Puppetwerx file');
+ RIGFIX=o.rigFix||{};LIP.inb=!o.lip||o.lip.inb!==false;LIP.rules=(o.lip&&o.lip.rules)||[];
  clearCustom();for(const c of(o.customBones||[])){const cc={id:c.id,name:c.name||'Bone',parent:c.parent||'torso',dangle:c.dangle!==false,pos:c.pos||{}};CB.push(cc);addRole(cc)}
  await Promise.all(ROLES.map(r=>{const p=P[r.id],src=o.parts[r.id];if(!src)return;p.visible=src.visible!==false;
-  resetFrames(p);if(src.order&&src.order.length){for(const k of src.order)if(!p.frames[k])p.frames[k]=mk();p.order=src.order.slice();p.names=Object.assign({},p.names,src.names||{})}
+  resetFrames(p);if(src.order&&src.order.length){for(const k of src.order)if(!p.frames[k])p.frames[k]=mk();p.order=src.order.slice();p.names=Object.assign({},p.names,src.names||{})}if(src.meta)p.meta=JSON.parse(JSON.stringify(src.meta));else if(p.role.vis)p.meta={};
   return Promise.all(Object.keys(p.frames).map(k=>new Promise(res=>{const c=p.frames[k].getContext('2d');c.clearRect(0,0,DOC,DOC);const u=src.frames&&src.frames[k];if(!u)return res();const im=new Image();im.onload=()=>{c.drawImage(im,0,0);res()};im.onerror=res;im.src=u})))}));
  flip=Object.assign({armL:false,armR:false,legL:false,legR:false},o.flip||{});S.bg=o.bg||S.bg;
  if(typeof o.soft==='boolean')S.soft=o.soft;if(typeof o.softness==='number')S.softness=o.softness;syncSoftUI();
@@ -978,7 +1032,7 @@ function buildPhotoMesh(){
  const near=new Int32Array(N*N).fill(-1);{const Q=new Int32Array(N*N);let h=0,t=0;for(let i=0;i<N*N;i++)if(mm[i]){near[i]=i;Q[t++]=i}
   while(h<t){const c=Q[h++],x=c%N,y=(c/N)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const k=yy*N+xx;if(near[k]<0){near[k]=near[c];Q[t++]=k}}}}
  const J=PUP.joints,ids=Object.keys(BONESEG).filter(id=>{const h=hiddenLimbs();return!((h.armL&&id.startsWith('armL'))||(h.armR&&id.startsWith('armR'))||(h.legL&&id.startsWith('legL'))||(h.legR&&id.startsWith('legR')))});
- const segPts=id=>BONESEG[id]?BONESEG[id].map(([a,b])=>[J[a],J[b]]):(()=>{const q=P[id];return[[q.pivot,q.tip]]})();
+ const segPts=id=>{if(!BONESEG[id]){const q=P[id];return[[q.pivot,q.tip]]}const sg=BONESEG[id].map(([a,b])=>[J[a],J[b]]);const sp=CB.find(c=>c.split&&c.parent===id&&P[c.id]&&P[c.id].pivot);if(sp)sg[0]=[sg[0][0],P[sp.id].pivot];return sg};
  for(const c of CB)if(P[c.id]&&P[c.id].pivot&&P[c.id].tip)ids.push(c.id);
  const fields=ids.map(id=>{const seeds=[];for(const[A,B_]of segPts(id)){const L=Math.max(1,dist(A,B_)/(MSC*.5));for(let k=0;k<=L;k++){const x=lerp(A.x,B_.x,k/L)/MSC|0,y=lerp(A.y,B_.y,k/L)/MSC|0;if(x>=0&&y>=0&&x<N&&y<N){const c=y*N+x;if(mm[c])seeds.push(c)}}}
   if(!seeds.length){const[A,B_]=segPts(id)[0];const x=clamp((A.x+B_.x)/2/MSC|0,0,N-1),y=clamp((A.y+B_.y)/2/MSC|0,0,N-1);if(near[y*N+x]>=0)seeds.push(near[y*N+x])}
@@ -1243,7 +1297,7 @@ function buildFace(){const F_=PUP.face;if(!PUP.photo||!F_||!PUP.img){PUP.body=nu
  PUP.lid={};for(const amt of[.5,1]){const c=mkPW(),x=c.getContext('2d');for(const e of[F_.eyeL,F_.eyeR])drawLid(x,e,amt,k);x.globalCompositeOperation='destination-in';x.drawImage(PUP.img,0,0);PUP.lid[amt]=c}
  P.jaw.pivot={...mid};P.jaw.tip=null;storeView()}
 const VISJAW={rest:[0,1],ah:[1,.96],ee:[.35,1.08],oo:[.6,.84]};
-function applyFaceRig(pose,openAmt){if(!PUP.photo||!PUP.face||!PUP.face.jaw||!PUP.jawN)return;const vm=VISJAW[pose.vis]||[0,1];const d=PUP.face.drop*PUP.jawLen*vm[0]*(openAmt==null?1:openAmt);
+function applyFaceRig(pose,openAmt){if(!PUP.photo||!PUP.face||!PUP.face.jaw||!PUP.jawN)return;const vm=mouthMeta((pose.fr&&pose.fr.mouth&&P.mouth.frames[pose.fr.mouth])?pose.fr.mouth:(P.mouth.frames[pose.vis]?pose.vis:'rest')).jaw;const d=PUP.face.drop*PUP.jawLen*vm[0]*(openAmt==null?1:openAmt);
  pose.off.jaw={x:PUP.jawN.x*d,y:PUP.jawN.y*d};if(vm[1]!==1)pose.sc.jaw={x:vm[1],y:1}}
 const FACEPTS=[['cornerL','Left mouth corner'],['cornerR','Right mouth corner'],['chin','Chin'],['eyeL','Left eye'],['eyeR','Right eye'],['eyeLx','Left eye width'],['eyeRx','Right eye width'],['eyeLy','Left eye height'],['eyeRy','Right eye height']];
 function facePt(n){const F_=PUP.face;if(n.length===5){const e=F_[n.slice(0,4)];return n[4]==='x'?{x:e.x+e.rx,y:e.y}:{x:e.x,y:e.y+e.ry}}const e=F_[n];return{x:e.x,y:e.y}}
@@ -1274,16 +1328,16 @@ function animPose(f){const pose=newPose();
   if(id==='__view'){pose.view=+String(v.sym||'v0').slice(1);continue}
   if(id==='__blink'){const a={open:0,half:.5,closed:1}[v.sym]||0;pose.blinkAmt=a;pose.blink=a>=.75;continue}
   if(!P[id])continue;if(v.rot)pose.rot[id]=v.rot;if(v.x||v.y)pose.off[id]={x:v.x,y:v.y};if(v.sx!==1||v.sy!==1)pose.sc[id]={x:v.sx,y:v.sy};
-  if(v.sym){pose.fr[id]=v.sym;if(id==='mouth')pose.vis=VIS.some(q=>q[0]===v.sym)?v.sym:'rest'}}
+  if(v.sym){pose.fr[id]=v.sym;if(id==='mouth')pose.vis=P.mouth.frames[v.sym]?v.sym:'rest'}}
  if(pose.blink&&!P.eyesClosed.ink&&!PUP.photo){pose.sc.eyes={x:1,y:.1};pose.sc.pupils={x:1,y:.1}}
  if(PUP.photo&&VIEWS.length&&pose.view==null)pose.view=frontIndex()>=0?frontIndex():readyViews()[0];ensureView(pose);applyFaceRig(pose,1);return pose}
-function setKey(id,vals,f){f=f==null?Math.round(anim.f):f;const ks=anim.tracks[id]||(anim.tracks[id]=[]);let k=ks.find(q=>q.f===f);
+function setKey(id,vals,f){undoPoint('anim');f=f==null?Math.round(anim.f):f;const ks=anim.tracks[id]||(anim.tracks[id]=[]);let k=ks.find(q=>q.f===f);
  if(!k){const cur=evalTrack(id,f);k={f,rot:0,x:0,y:0,sx:1,sy:1,tw:true,ease:0,sym:null};
   if(cur){Object.assign(k,{rot:cur.rot,x:cur.x,y:cur.y,sx:cur.sx,sy:cur.sy,tw:cur.k0.tw,ease:cur.k0.ease||0});if(cur.k0.sym)k.sym={k:cur.sym||cur.k0.sym.k,mode:cur.k0.sym.mode==='loop'&&cur.k0.f!==f?cur.k0.sym.mode:cur.k0.sym.mode}}
   else if(id==='mouth')k.sym={k:'rest',mode:'single'};else if(id==='__blink')k.sym={k:'open',mode:'single'};else if(id==='__view')k.sym={k:'v'+Math.max(0,frontIndex()),mode:'single'};
   ks.push(k);ks.sort((a,b)=>a.f-b.f)}
  Object.assign(k,vals);scheduleSave();return k}
-function delKey(id,f){const ks=anim.tracks[id];if(!ks)return false;const i=ks.findIndex(q=>q.f===f);if(i<0)return false;ks.splice(i,1);if(!ks.length)delete anim.tracks[id];scheduleSave();return true}
+function delKey(id,f){const ks=anim.tracks[id];if(!ks)return false;const i=ks.findIndex(q=>q.f===f);if(i<0)return false;undoPoint('anim');ks.splice(i,1);if(!ks.length)delete anim.tracks[id];scheduleSave();return true}
 function setFrame(f){anim.f=clamp(f,0,anim.len-1);if(anim.playing)restartSound();renderAnimPanel()}
 function playAnim(on){anim.playing=on;updateHud();$('#a-play').textContent=on?'Pause':'Play';if(on){if(anim.f>=anim.len-1)anim.f=0;restartSound()}else{stopSound();anim.f=Math.round(anim.f);renderAnimPanel()}}
 function stopSound(){if(anim.src){try{anim.src.stop()}catch(e){}anim.src=null}}
@@ -1335,7 +1389,7 @@ function drawTL(){
   for(let j=0;j<ks.length;j++){const k=ks[j],nx=ks[j+1]?ks[j+1].f:anim.len;const x0=fx(k.f),x1=fx(nx);if(x1<L.nw||x0>L.w)continue;
    c.fillStyle=k.tw&&ks[j+1]?C.tw:C.hold;c.fillRect(Math.max(L.nw,x0),y+4,Math.min(L.w,x1)-Math.max(L.nw,x0),L.rh-8);
    if(k.tw&&ks[j+1]&&x1-x0>16){c.strokeStyle=C.mut;c.lineWidth=1;c.beginPath();c.moveTo(x0+L.fw,y+L.rh/2);c.lineTo(x1-4,y+L.rh/2);c.lineTo(x1-8,y+L.rh/2-3);c.moveTo(x1-4,y+L.rh/2);c.lineTo(x1-8,y+L.rh/2+3);c.stroke()}}
-  for(const k of ks){const x=fx(k.f)+L.fw/2;if(x<L.nw||x>L.w)continue;c.fillStyle=C.key;c.beginPath();c.arc(x,y+L.rh/2,Math.min(5,L.fw/2-1),0,TAU);c.fill();
+  for(const k of ks){const x=fx(k.f)+L.fw/2;if(x<L.nw||x>L.w)continue;if(r.id===anim.sel&&k.f===Math.round(anim.f)&&!anim.playing){c.strokeStyle='#ff5a36';c.lineWidth=2;c.beginPath();c.arc(x,y+L.rh/2,Math.min(8,L.fw/2+2),0,TAU);c.stroke()}c.fillStyle=C.key;c.beginPath();c.arc(x,y+L.rh/2,Math.min(5,L.fw/2-1),0,TAU);c.fill();
    if(k.sym&&k.sym.mode!=='single'){c.fillStyle='#ff5a36';c.fillRect(x-2,y+3,4,4)}}
   c.strokeStyle=C.line;c.beginPath();c.moveTo(0,y+L.rh-.5);c.lineTo(L.w,y+L.rh-.5);c.stroke()}
  // ruler
@@ -1362,7 +1416,7 @@ tlc.addEventListener('pointerdown',e=>{tlc.setPointerCapture(e.pointerId);const 
  tdrag=k?{t:'key',k,row:row.id,moved:false}:{t:'pan',x0:e.clientX,y0:e.clientY,s0:anim.scroll,sy0:anim.scrollY,moved:false}});
 tlc.addEventListener('pointermove',e=>{if(!tdrag)return;const r=tlc.getBoundingClientRect(),x=e.clientX-r.left,L=tlLayout();const fAt=xx=>clamp(Math.floor((xx-L.nw)/L.fw+anim.scroll),0,anim.len-1);
  if(tdrag.t==='scrub')setFrame(fAt(x));
- else if(tdrag.t==='key'){const nf=fAt(x);const ks=anim.tracks[tdrag.row];if(nf!==tdrag.k.f&&!ks.some(q=>q.f===nf)){tdrag.k.f=nf;ks.sort((a,b)=>a.f-b.f);setFrame(nf);scheduleSave()}}
+ else if(tdrag.t==='key'){const nf=fAt(x);const ks=anim.tracks[tdrag.row];if(nf!==tdrag.k.f&&!ks.some(q=>q.f===nf)){if(!tdrag.moved){undoPoint('anim');tdrag.moved=true}tdrag.k.f=nf;ks.sort((a,b)=>a.f-b.f);setFrame(nf);scheduleSave()}}
  else{const dx=e.clientX-tdrag.x0,dy=e.clientY-tdrag.y0;if(Math.abs(dx)+Math.abs(dy)>4)tdrag.moved=true;anim.scroll=tdrag.s0-dx/L.fw;anim.scrollY=Math.round(tdrag.sy0-dy/L.rh)}});
 const tlEnd=()=>{tdrag=null};tlc.addEventListener('pointerup',tlEnd);tlc.addEventListener('pointercancel',tlEnd);
 tlc.addEventListener('wheel',e=>{e.preventDefault();const L=tlLayout();if(e.ctrlKey||e.metaKey){anim.zoom=clamp(anim.zoom*Math.exp(-e.deltaY*.01),4,40);return}
@@ -1388,22 +1442,24 @@ function renderAnimPanel(){if(S.mode!=='animate')return;const id=anim.sel,rows=t
  $('#an-snd').textContent=anim.sound?'Soundtrack: '+(aud.name||'audio')+' ('+anim.sound.duration.toFixed(1)+' s). It plays with the timeline and goes into the video.':aud.buf?'Audio loaded: '+aud.name+'. Use it as the soundtrack to see its waveform and lip-sync to it.':'No soundtrack yet. Load an audio file to lip-sync to.';
  $('#an-usesnd').disabled=!aud.buf;$('#an-lip').disabled=!anim.sound;$('#an-bake').disabled=!(selTake>=0&&takes[selTake]);
  $('#an-bake').textContent=selTake>=0&&takes[selTake]?'Bake '+takes[selTake].name+' into keys':'Bake a take into keys';
- $('#a-del').disabled=!v.on}
+ $('#a-del').disabled=false}
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len/2;for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<h;j++){const p=i+j,q=p+h,vr=re[q]*cr-im[q]*ci,vi=re[q]*ci+im[q]*cr;re[q]=re[p]-vr;im[q]=im[p]-vi;re[p]+=vr;im[p]+=vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
 function setSound(buf){anim.sound=buf;if(!buf){anim.peaks=null;return}const ch=buf.getChannelData(0),n=Math.ceil(buf.duration*anim.fps),per=buf.sampleRate/anim.fps;const pk=new Float32Array(n);let mx=0;
  for(let f=0;f<n;f++){let m=0;const a=Math.floor(f*per),b=Math.min(ch.length,Math.floor((f+1)*per));for(let i=a;i<b;i+=4){const v=Math.abs(ch[i]);if(v>m)m=v}pk[f]=m;if(m>mx)mx=m}
  if(mx)for(let f=0;f<n;f++)pk[f]/=mx;anim.peaks=pk;if(n>anim.len)anim.len=n}
-function autoLipSync(){const buf=anim.sound;if(!buf)return;const ch=buf.getChannelData(0),sr=buf.sampleRate,fps=anim.fps,n=Math.ceil(buf.duration*fps),N=1024,hz=sr/N;
+function autoLipSync(){const buf=anim.sound;if(!buf)return;undoPoint('anim');animSnapT=Date.now();const ch=buf.getChannelData(0),sr=buf.sampleRate,fps=anim.fps,n=Math.ceil(buf.duration*fps),N=1024,hz=sr/N;
  const re=new Float32Array(N),im=new Float32Array(N),win=new Float32Array(N).map((_,i)=>.5-.5*Math.cos(TAU*i/(N-1)));const fe=[];let mr=0;
  for(let f=0;f<n;f++){const c0=Math.floor(f/fps*sr+sr/fps/2)-N/2;let s=0;for(let i=0;i<N;i++){const v=ch[c0+i]||0;s+=v*v;re[i]=v*win[i];im[i]=0}const rms=Math.sqrt(s/N);fft(re,im);
   let lo=0,mid=0,hi=0;for(let i=1;i<N/2;i++){const m=Math.hypot(re[i],im[i]),fr=i*hz;if(fr>90&&fr<800)lo+=m;else if(fr<2500)mid+=m;else if(fr<8000)hi+=m}fe.push([rms,lo,mid,hi]);if(rms>mr)mr=rms}
- const vs=fe.map(([r,lo,mid,hi])=>{const op=mr?r/mr:0;if(op<.14)return'rest';const t=lo+mid+hi+1e-9;if(hi/t>.3)return'ee';if(lo/t>.6&&op<.65)return'oo';return'ah'});
+ const cats=fe.map(([r,lo,mid,hi])=>classifySound(mr?r/mr*.95:0,lo,mid,hi));
+ for(let f=1;f<n-1;f++){if(cats[f]==='silence'){let e=f;while(e<n&&cats[e]==='silence')e++;if(e-f<=2&&f>0&&e<n)for(let q=f;q<e;q++)cats[q]='closed';f=e}}
+ const vs=cats.map(c=>shapeFor(c));
  for(let f=1;f<n-1;f++)if(vs[f]!==vs[f-1]&&vs[f]!==vs[f+1])vs[f]=vs[f-1];
  anim.tracks.mouth=(anim.tracks.mouth||[]).filter(k=>k.f>=n);let last=null,c=0;
- for(let f=0;f<n;f++)if(vs[f]!==last){setKey('mouth',{sym:{k:vs[f],mode:'single'},tw:false},f);last=vs[f];c++}
+ for(let f=0;f<n;f++)if(vs[f]!==last){const via=last!=null?inbetween(last,vs[f]):null;if(via&&vs[f+1]===vs[f]){setKey('mouth',{sym:{k:via,mode:'single'},tw:false},f);setKey('mouth',{sym:{k:vs[f],mode:'single'},tw:false},f+1);c+=2}else{setKey('mouth',{sym:{k:vs[f],mode:'single'},tw:false},f);c++}last=vs[f]}
  if(n>anim.len)anim.len=n;toast('Lip sync made '+c+' mouth keys');renderAnimPanel()}
-function bakeTake(){const tk=takes[selTake];if(!tk)return;const fps=anim.fps,n=Math.max(2,Math.ceil(tk.dur/1000*fps));anim.tracks={};const ids=trackRows().map(r=>r.id);let pv=null,pb=null;
+function bakeTake(){const tk=takes[selTake];if(!tk)return;undoPoint('anim');animSnapT=Date.now();const fps=anim.fps,n=Math.max(2,Math.ceil(tk.dur/1000*fps));anim.tracks={};const ids=trackRows().map(r=>r.id);let pv=null,pb=null;
  for(let f=0;f<n;f+=2){const ps=frameAt(tk,f/fps*1000);
   for(const id of ids){if(id==='__blink'||id==='mouth')continue;const o=ps.off[id]||{x:0,y:0},s=ps.sc[id]||{x:1,y:1};setKey(id,{rot:ps.rot[id]||0,x:o.x,y:o.y,sx:s.x,sy:s.y,tw:true,ease:0},f)}}
  for(let f=0;f<n;f++){const ps=frameAt(tk,f/fps*1000);const v=ps.vis||'rest',b=ps.blinkAmt!=null?(ps.blinkAmt>=.75?'closed':ps.blinkAmt>0?'half':'open'):(ps.blink?'closed':'open');
@@ -1418,8 +1474,8 @@ function cbPos(c){const k=cbKey();if(!c.pos[k]){const any=Object.values(c.pos)[0
 function addRole(c){const r={id:c.id,name:c.name,parent:c.parent,kind:'bone',g:'Extra bones',custom:true};ROLES.push(r);ROLE_IDX[c.id]=ROLES.length-1;
  P[c.id]={role:r,frames:{main:mk()},order:['main'],names:{main:'Frame 1'},edit:'main',visible:true,pivot:null,tip:null,cen:null,ink:false}}
 function removeRole(id){const i=ROLES.findIndex(r=>r.id===id);if(i>=0)ROLES.splice(i,1);delete P[id];for(const k in ROLE_IDX)delete ROLE_IDX[k];ROLES.forEach((r,j)=>ROLE_IDX[r.id]=j);if(S.active===id)S.active='head'}
-function clearCustom(){for(const c of CB.slice())removeRole(c.id);CB.length=0}
-function applyCustomBones(){for(const c of CB){const p=P[c.id];if(!p)continue;const q=cbPos(c);p.pivot={...q.h};p.tip={...q.t};p.role.parent=c.parent;p.role.name=c.name}}
+function clearCustom(){for(const c of CB)for(const id of(c.adopt||[]))if(P[id])P[id].role.parent=c.parent;for(const c of CB.slice())removeRole(c.id);CB.length=0}
+function applyCustomBones(){for(const c of CB)for(const id of(c.adopt||[]))if(P[id])P[id].role.parent=c.id;for(const c of CB){const p=P[c.id];if(!p)continue;const q=cbPos(c);p.pivot={...q.h};p.tip={...q.t};p.role.parent=c.parent;p.role.name=c.name}}
 function boneEnd(p){if(p.tip)return p.tip;const a=boneAxis(p);return a?{x:p.pivot.x+a.x*a.L,y:p.pivot.y+a.y*a.L}:null}
 function pickParent(pt){
  if(!PUP.photo)for(const r of ROLES.slice().reverse()){if(r.internal||r.id==='eyesClosed')continue;const p=P[r.id];if(r.custom||!p.ink||!p.mk||!p.pivot)continue;const xi=pt.x/MSC|0,yi=pt.y/MSC|0;if(xi>=0&&yi>=0&&xi<MS&&yi<MS&&p.mk.m[yi*MS+xi])return r.id}
@@ -1431,7 +1487,7 @@ function addBoneAt(pt){if(!rigged)autoRig(true);const parent=pickParent(pt);cons
  const tail={x:clamp(pt.x+dx/L*70,0,DOC),y:clamp(pt.y+dy/L*70,0,DOC)};let n=1;while(CB.some(c=>c.name==='Bone '+n))n++;
  const c={id:'cb'+Date.now().toString(36),name:'Bone '+n,parent,dangle:true,pos:{}};c.pos[cbKey()]={h:{x:pt.x,y:pt.y},t:tail};CB.push(c);addRole(c);applyCustomBones();invalidateBones();
  renderRigList();renderCBList();renderLayers();scheduleSave();toast(c.name+' added, following '+P[parent].role.name+'. Drag its round end to aim it.')}
-function deleteBone(id){const c=CB.find(x=>x.id===id);if(!c)return;for(const o of CB)if(o.parent===id)o.parent=c.parent;CB.splice(CB.indexOf(c),1);removeRole(id);delete anim.tracks[id];applyCustomBones();invalidateBones();renderRigList();renderCBList();renderLayers();scheduleSave();toast(c.name+' deleted')}
+function deleteBone(id){const c=CB.find(x=>x.id===id);if(!c)return;for(const a of(c.adopt||[]))if(P[a])P[a].role.parent=c.parent;for(const o of CB)if(o.parent===id)o.parent=c.parent;CB.splice(CB.indexOf(c),1);removeRole(id);delete anim.tracks[id];applyCustomBones();invalidateBones();renderRigList();renderCBList();renderLayers();scheduleSave();toast(c.name+' deleted')}
 async function renameBone(id){const c=CB.find(x=>x.id===id);if(!c)return;const n=await askName('Rename bone',c.name);if(!n)return;c.name=n;applyCustomBones();renderCBList();renderRigList();renderLayers();scheduleSave()}
 function cbAt(pt,W){let best=null,bd=16/view.s;for(const c of CB){const p=P[c.id];if(!p||!p.pivot)continue;let a=p.pivot,b=p.tip;if(W){a=W[c.id].transformPoint(new DOMPoint(a.x,a.y));b=W[c.id].transformPoint(new DOMPoint(b.x,b.y))}const d=segDist(pt,a,b);if(d<bd){bd=d;best=c.id}}return best}
 function drawCustomBones(c,lw){for(const b of CB){const p=P[b.id];if(!p||!p.pivot||!p.tip)continue;const par=P[b.parent]&&P[b.parent].pivot;
@@ -1443,7 +1499,7 @@ function drawCustomBones(c,lw){for(const b of CB){const p=P[b.id];if(!p||!p.pivo
 function renderCBList(){const el=$('#cb-list');if(!el)return;el.innerHTML=CB.length?CB.map(c=>`<div class="cbr"><div><b>${esc(c.name)}</b><small>follows ${esc((P[c.parent]&&P[c.parent].role.name)||c.parent)}</small></div>
  <label class="chk"><input type="checkbox" data-cbd="${c.id}" ${c.dangle?'checked':''}> Swing</label><button class="ib" data-cbr="${c.id}">Rename</button><button class="ib" data-cbx="${c.id}">Delete</button></div>`).join(''):'<p class="note">No extra bones yet.</p>'}
 /* context menu */
-function showCtx(cx,cy,pt){const ctx=$('#ctx');const hit=S.mode==='rig'?cbAt(pt):null;const items=[{l:'Add bone here',r:()=>addBoneAt(pt)}];
+function showCtx(cx,cy,pt){const ctx=$('#ctx');const hit=S.mode==='rig'?cbAt(pt):null;const seg=!hit?boneSegAt(pt):null;const items=[];if(seg)items.push({l:'Add a joint here (split “'+P[seg.id].role.name+'”)',r:()=>splitBoneAt(pt,seg)});items.push({l:seg?'Add a branching bone here':'Add bone here',r:()=>addBoneAt(pt)});
  if(hit){const c=CB.find(x=>x.id===hit);items.push('-',{l:'Rename “'+c.name+'”…',r:()=>renameBone(hit)},{l:'Swing in Perform',c:c.dangle,r:()=>{c.dangle=!c.dangle;renderCBList();scheduleSave()}},{l:'Delete “'+c.name+'”',r:()=>deleteBone(hit)})}
  ctx.innerHTML=items.map((it,i)=>it==='-'?'<div class="msep"></div>':`<button class="mi" data-ci="${i}"><span><span class="ck">${it.c?'✓':''}</span>${esc(it.l)}</span></button>`).join('');
  ctx.hidden=false;const w=ctx.offsetWidth,h=ctx.offsetHeight;ctx.style.left=Math.min(cx,innerWidth-w-8)+'px';ctx.style.top=Math.min(cy,innerHeight-h-8)+'px';
@@ -1469,7 +1525,11 @@ function dangleBones(pose,dt){if(!CB.length)return;const W1=worldM(pose);
   pose.rot[c.id]=(pose.rot[c.id]||0)+s.a}}
 /* ---------- body tracking (webcam) ---------- */
 const body={lm:null,data:null,frame:0};
-function trackPose(now){const v=$('#cam');let res;try{res=body.lm.detectForVideo(v,now)}catch(e){return}const L=res.landmarks&&res.landmarks[0];if(!L){body.data=null;return}
+function drawCamOverlay(L){const c=$('#camov'),v=$('#cam');if(!c||!v.videoWidth)return;const w=c.width=v.videoWidth/4|0,h=c.height=v.videoHeight/4|0;const x=c.getContext('2d');x.clearRect(0,0,w,h);if(!L)return;
+ x.lineWidth=3;x.strokeStyle='#14a395';x.fillStyle='#ff5a36';const pt=i=>[L[i].x*w,L[i].y*h];for(const[a,b]of[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]]){if((L[a].visibility||1)<.3||(L[b].visibility||1)<.3)continue;x.beginPath();x.moveTo(...pt(a));x.lineTo(...pt(b));x.stroke()}
+ for(const i of[11,12,13,14,15,16,23,24,25,26,27,28]){if((L[i].visibility||1)<.3)continue;const[p0,p1]=pt(i);x.beginPath();x.arc(p0,p1,3,0,TAU);x.fill()}}
+function trackPose(now){const v=$('#cam');let res;try{res=body.lm.detectForVideo(v,now)}catch(e){body.status='Body tracker error: '+(e&&e.message||e);return}const L=res.landmarks&&res.landmarks[0];drawCamOverlay(L);if(!L){body.data=null;body.status='Body: not seen. Step back so your shoulders and arms are in view.';return}
+ const vis=i=>L[i].visibility==null?1:L[i].visibility;body.status='Body: '+(vis(15)>.35||vis(16)>.35?'arms tracked':'shoulders seen, raise your hands into view')+(vis(27)>.35||vis(28)>.35?', legs in view':'');
  const asp=(v.videoWidth/v.videoHeight)||1.333,mir=B.camMirror;const p=i=>({x:(mir?1-L[i].x:L[i].x)*asp,y:L[i].y,v:L[i].visibility==null?1:L[i].visibility});
  body.data={sh:[p(11),p(12)],el:[p(13),p(14)],wr:[p(15),p(16)],hp:[p(23),p(24)],kn:[p(25),p(26)],an:[p(27),p(28)]}}
 function bodyTargets(W){const d=body.data,out={};if(!face.on||!d)return out;const sw=dist(d.sh[0],d.sh[1]);if(sw<.02)return out;
@@ -1478,13 +1538,119 @@ function bodyTargets(W){const d=body.data,out={};if(!face.on||!d)return out;cons
  const ready=['armL','armR'].filter(limbReady);let scale=1;if(ready.length===2){const a=pS('armL'),b=pS('armR');scale=dist(a,b)/sw}else scale=160/sw;
  const doPair=(keys,root,mid,end,on)=>{if(!on)return;const lim=keys.filter(limbReady).map(k=>({k,s:pS(k)})).sort((a,b)=>a.s.x-b.s.x);if(!lim.length)return;
   const ui=[0,1].sort((i,j)=>root[i].x-root[j].x);const pairs=lim.length===2?[[lim[0],ui[0]],[lim[1],ui[1]]]:[[lim[0],lim[0].s.x<DOC/2?ui[0]:ui[1]]];
-  for(const[l,u]of pairs){const R=root[u],M=mid[u],E=end[u];if(Math.min(R.v,E.v)<.5)continue;let tx=l.s.x+(E.x-R.x)*scale,ty=l.s.y+(E.y-R.y)*scale;
+  for(const[l,u]of pairs){const R=root[u],M=mid[u],E=end[u];if(Math.min(R.v,E.v)<.35)continue;let tx=l.s.x+(E.x-R.x)*scale,ty=l.s.y+(E.y-R.y)*scale;
    const cr=(E.x-R.x)*(M.y-R.y)-(E.y-R.y)*(M.x-R.x);let sg=cr>=0?1:-1;if(mir){tx=DOC-tx;sg=-sg}if(Math.abs(cr)<sw*sw*.02)sg=null;out[l.k]={x:tx,y:ty,sg}}};
  doPair(['armL','armR'],d.sh,d.el,d.wr,B.trackArms);
  const legScale=(k)=>{const L=LIMBS[k];return toS(W.torso.transformPoint(new DOMPoint(P[L.u].pivot.x,P[L.u].pivot.y)))};
  doPair(['legL','legR'],d.hp,d.kn,d.an,B.trackLegs);
  if(B.trackArms){const l=d.sh[0].x<d.sh[1].x?d.sh[0]:d.sh[1],r=l===d.sh[0]?d.sh[1]:d.sh[0];out.__lean=clamp(Math.atan2(r.y-l.y,r.x-l.x),-.5,.5)*(mir?-1:1)}
  return out}
+
+/* ---------- undo for keys and rig edits ---------- */
+let RIGFIX={};let animSnapT=0;
+function snapState(kind){return kind==='anim'?{type:'anim',data:JSON.stringify(anim.tracks)}:{type:'rig',data:JSON.stringify({fix:RIGFIX,joints:PUP.photo?PUP.joints:null,face:PUP.photo?PUP.face:null,cb:CB.map(c=>({id:c.id,pos:c.pos}))})}}
+function undoPoint(kind){const now=Date.now();if(kind==='anim'){const quick=now-animSnapT<600;animSnapT=now;if(quick)return}U.push(snapState(kind));if(U.length>40)U.shift();R.length=0;undoBtns()}
+function applyState(s){if(s.type==='anim'){anim.tracks=JSON.parse(s.data);animSnapT=0;renderAnimPanel();scheduleSave();return}
+ const d=JSON.parse(s.data);RIGFIX=d.fix||{};if(PUP.photo&&d.joints&&PUP.joints){for(const k in d.joints)PUP.joints[k]=d.joints[k];if(d.face&&PUP.face){for(const k in d.face)PUP.face[k]=d.face[k]}buildFace();applyPhotoRig()}
+ for(const c of CB){const x=(d.cb||[]).find(q=>q.id===c.id);if(x)c.pos=x.pos}applyCustomBones();rigged=false;autoRig(true);invalidateBones();scheduleSave()}
+/* ---------- names for every handle ---------- */
+const PIVNAME={torso:'Hips (body root)',head:'Neck',armLU:'Left shoulder',armLL:'Left elbow',handL:'Left wrist',armRU:'Right shoulder',armRL:'Right elbow',handR:'Right wrist',legLU:'Left hip',legLL:'Left knee',legRU:'Right hip',legRL:'Right knee',eyes:'Eyes',pupils:'Pupils',eyesClosed:'Eyes closed',brows:'Eyebrows',mouth:'Mouth',hair:'Front hair',backHair:'Back hair'};
+const J2ROLE={headTop:'head',neck:'head',shoulderL:'armLU',elbowL:'armLL',handL:'armLL',shoulderR:'armRU',elbowR:'armRL',handR:'armRL',pelvis:'torso',hipL:'legLU',kneeL:'legLL',footL:'legLL',hipR:'legRU',kneeR:'legRL',footR:'legRL'};
+const J2MOVES={headTop:'aims the head',neck:'head pivot',shoulderL:'left upper arm',elbowL:'left forearm',handL:'left hand tip',shoulderR:'right upper arm',elbowR:'right forearm',handR:'right hand tip',pelvis:'body root',hipL:'left thigh',kneeL:'left shin',footL:'left foot tip',hipR:'right thigh',kneeR:'right shin',footR:'right foot tip'};
+const FACECOL={mouth:'#e0457b',eyes:'#d99a00'};
+const isMouthPt=n=>n==='cornerL'||n==='cornerR'||n==='chin';
+function rigHit(pt){const bd0=18/view.s;
+ for(const c of CB){const q=P[c.id];if(!q||!q.pivot)continue;if(dist(pt,q.tip)<bd0)return{label:c.name+' (end, aims it)',row:c.id,col:'#7c5cff'};if(dist(pt,q.pivot)<bd0)return{label:c.name+' (start, its pivot)',row:c.id,col:'#7c5cff'}}
+ if(PUP.photo&&PUP.face){for(const[n,l]of FACEPTS){if(dist(pt,facePt(n))<16/view.s)return{label:l+(isMouthPt(n)?' · jaw and lip sync':' · blinks'),row:isMouthPt(n)?'mouth':'eyes',col:isMouthPt(n)?FACECOL.mouth:FACECOL.eyes}}}
+ if(PUP.photo&&PUP.joints){let b=null,bd=22/view.s;for(const k of JN){const d=dist(pt,PUP.joints[k]);if(d<bd){bd=d;b=k}}if(b)return{label:JLABEL[b]+' · '+J2MOVES[b],row:J2ROLE[b],col:'#14a395'}}
+ let b=null,bd=22/view.s;for(const r of ROLES){const p=P[r.id];if(!p.pivot||r.custom||r.internal||(PUP.photo&&BODY.has(r.id)))continue;if(!rigShown(r.id))continue;const d=dist(pt,p.pivot);if(d<bd){bd=d;b=r}}
+ if(b)return{label:(PIVNAME[b.id]||b.name)+(b.kind==='feature'||b.kind==='hair'?'':' · moves '+b.name),row:b.id,col:b.id==='mouth'?FACECOL.mouth:b.kind==='feature'?FACECOL.eyes:'#14a395'};return null}
+function rigShown(id){return id!=='eyesClosed'&&id!=='pupils'}
+const tipEl=()=>$('#tip');
+function showTip(text,cx,cy,col){const t=tipEl();t.textContent=text;t.style.borderColor=col||'var(--line)';t.hidden=false;const w=t.offsetWidth;t.style.left=clamp(cx-w/2,6,innerWidth-w-6)+'px';t.style.top=Math.max(6,cy-48)+'px'}
+function hideTip(){tipEl().hidden=true}
+let hlRow=null;
+function highlightRow(id){if(hlRow===id)return;hlRow=id;document.querySelectorAll('#riglist [data-rid]').forEach(el=>el.classList.toggle('hl',el.dataset.rid===id));
+ const el=id&&document.querySelector(`#riglist [data-rid="${id}"]`);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+/* ---------- generic pop-up menu ---------- */
+function showMenuAt(cx,cy,items){const ctx=$('#ctx');ctx.innerHTML=items.map((it,i)=>it==='-'?'<div class="msep"></div>':it.h?`<div class="mh">${esc(it.h)}</div>`:`<button class="mi" data-ci="${i}"${it.d?' disabled':''}><span><span class="ck">${it.c?'✓':''}</span>${esc(it.l)}</span>${it.k?`<kbd>${esc(it.k)}</kbd>`:''}</button>`).join('');
+ ctx.hidden=false;const w=ctx.offsetWidth,h=ctx.offsetHeight;ctx.style.left=clamp(cx,6,innerWidth-w-6)+'px';ctx.style.top=clamp(cy,6,innerHeight-h-6)+'px';
+ ctx.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-ci]');if(!b||b.disabled)return;ctx.hidden=true;items[+b.dataset.ci].r()}}
+/* ---------- timeline right-click ---------- */
+let keyClip=null;
+function tlCellAt(clientX,clientY){const r=tlc.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,L=tlLayout();if(y<L.hh||x<=L.nw)return null;
+ const row=tlRows()[Math.floor((y-L.hh)/L.rh)+anim.scrollY];if(!row||row.id==='__sound')return null;const f=clamp(Math.floor((x-L.nw)/L.fw+anim.scroll),0,anim.len-1);return{row:row.id,label:row.label,f}}
+function tlMenu(cx,cy){const c=tlCellAt(cx,cy);if(!c)return;anim.sel=c.row;setFrame(c.f);const ks=anim.tracks[c.row]||[];const k=ks.find(q=>q.f===c.f);const anyOnFrame=Object.values(anim.tracks).some(a=>a.some(q=>q.f===c.f));
+ const items=[{h:c.label+' · frame '+(c.f+1)}];
+ if(k){items.push({l:'Delete key',k:'Del',r:()=>{delKey(c.row,c.f);renderAnimPanel();toast('Key deleted')}},{l:'Copy key',r:()=>{keyClip=JSON.parse(JSON.stringify(k));toast('Key copied')}},'-',
+  {l:'Tween to next key',c:!!k.tw,r:()=>{undoPoint('anim');k.tw=!k.tw;renderAnimPanel();scheduleSave()}},{l:'Ease: none',c:!k.ease,r:()=>{undoPoint('anim');k.ease=0;renderAnimPanel();scheduleSave()}},{l:'Ease in (start slow)',c:k.ease<0,r:()=>{undoPoint('anim');k.ease=-60;renderAnimPanel();scheduleSave()}},{l:'Ease out (end slow)',c:k.ease>0,r:()=>{undoPoint('anim');k.ease=60;renderAnimPanel();scheduleSave()}},'-')}
+ else items.push({l:'Add key here',r:()=>{setKey(c.row,{},c.f);renderAnimPanel()}});
+ items.push({l:'Paste key here',d:!keyClip,r:()=>{const v={...keyClip};delete v.f;setKey(c.row,v,c.f);renderAnimPanel();toast('Key pasted')}},'-',
+  {l:'Delete all keys on frame '+(c.f+1),d:!anyOnFrame,r:()=>{undoPoint('anim');animSnapT=Date.now();for(const id in anim.tracks)delKey(id,c.f);renderAnimPanel();toast('Keys on frame '+(c.f+1)+' deleted')}},
+  {l:'Insert a frame here (push keys right)',r:()=>{undoPoint('anim');animSnapT=Date.now();for(const id in anim.tracks)for(const q of anim.tracks[id])if(q.f>=c.f)q.f++;anim.len++;renderAnimPanel();scheduleSave()}},
+  {l:'Remove this frame (pull keys left)',r:()=>{undoPoint('anim');animSnapT=Date.now();for(const id in anim.tracks){anim.tracks[id]=anim.tracks[id].filter(q=>q.f!==c.f);for(const q of anim.tracks[id])if(q.f>c.f)q.f--;if(!anim.tracks[id].length)delete anim.tracks[id]}anim.len=Math.max(2,anim.len-1);renderAnimPanel();scheduleSave()}},'-',
+  {l:'Clear row “'+c.label+'”',d:!ks.length,r:()=>{undoPoint('anim');animSnapT=Date.now();delete anim.tracks[c.row];renderAnimPanel();scheduleSave();toast('Row cleared')}});
+ showMenuAt(cx,cy,items)}
+tlc.addEventListener('contextmenu',e=>{e.preventDefault();tdrag=null;tlMenu(e.clientX,e.clientY)});
+let tlLP=null,tlLPpos=null;
+tlc.addEventListener('pointerdown',e=>{clearTimeout(tlLP);if(e.pointerType==='mouse')return;tlLPpos={x:e.clientX,y:e.clientY};tlLP=setTimeout(()=>{tdrag=null;tlMenu(tlLPpos.x,tlLPpos.y)},550)});
+tlc.addEventListener('pointermove',e=>{if(tlLP&&tlLPpos&&Math.hypot(e.clientX-tlLPpos.x,e.clientY-tlLPpos.y)>9){clearTimeout(tlLP);tlLP=null}});
+['pointerup','pointercancel'].forEach(n=>tlc.addEventListener(n,()=>{clearTimeout(tlLP);tlLP=null}));
+
+/* ---------- mouth shapes: sounds, jaw values, in-betweens ---------- */
+const SOUNDS=[['silence','Silence (rest)'],['closed','Closed lips: M, B, P'],['open','Open: Ah, I'],['mid','Mid: Uh, D, L, N, T'],['wide','Wide: Ee, E'],['round','Round: Oo, O, W'],['hiss','Teeth and hiss: S, F, V, Th'],['none','Only when keyed by hand']];
+const SFALL={closed:['silence'],hiss:['wide','mid','open'],mid:['open','wide'],wide:['mid','open'],round:['mid','open'],open:['mid'],silence:[],none:[]};
+const PRESETS=[['Uh','mid',[.5,1]],['M B P','closed',[0,.94]],['F V','hiss',[.1,1.02]],['S','hiss',[.15,1.06]],['L','mid',[.4,1]],['D T N','mid',[.3,1.02]],['Oh','round',[.8,.9]],['W','round',[.3,.78]],['R','round',[.35,.88]],['Th','hiss',[.2,1]],['Custom','none',[.5,1]]];
+const BASEMETA={rest:{cat:'silence',jaw:[0,1]},ah:{cat:'open',jaw:[1,.96]},ee:{cat:'wide',jaw:[.35,1.08]},oo:{cat:'round',jaw:[.6,.84]}};
+const LIP={inb:true,rules:[]};
+function mouthMeta(k){const p=P.mouth;p.meta=p.meta||{};if(!p.meta[k]){const d=BASEMETA[k]||{cat:'none',jaw:[.5,1]};p.meta[k]={cat:d.cat,jaw:d.jaw.slice()}}return p.meta[k]}
+function shapeFor(cat){const ord=P.mouth.order,find=c=>ord.find(k=>mouthMeta(k).cat===c);let k=find(cat);if(k)return k;for(const c of(SFALL[cat]||[])){k=find(c);if(k)return k}return'rest'}
+function classifySound(open,lo,mid,hi){if(open<.08)return'silence';const t=lo+mid+hi+1e-9,hr=hi/t,lr=lo/t;if(hr>.45&&open<.5)return'hiss';if(hr>.28)return'wide';if(lr>.62&&open<.6)return'round';if(open<.35)return'mid';return'open'}
+function inbetween(a,b){if(!LIP.inb||a===b)return null;const r=LIP.rules.find(x=>x.a===a&&x.b===b)||LIP.rules.find(x=>x.a==='*'&&x.b===b)||LIP.rules.find(x=>x.a===a&&x.b==='*');return r&&P.mouth.frames[r.via]&&r.via!==a&&r.via!==b?r.via:null}
+const mouthName=k=>P.mouth.names[k]||k;
+/* ---------- mouth shapes window ---------- */
+let mwSel='rest',mwLast=null,mwHold=false;
+function openMouthWin(){$('#mouthwin').hidden=false;if(!P.mouth.frames[mwSel])mwSel='rest';renderMouthWin();mwLast=null}
+function shapeThumb(cv,key){const x=cv.getContext('2d'),w=cv.width,h=cv.height;x.setTransform(1,0,0,1,0,0);x.fillStyle='#fffdf9';x.fillRect(0,0,w,h);
+ try{if(!rigged)autoRig(true);const pose=newPose();pose.vis=key;pose.fr.mouth=key;applyFaceRig(pose,1);let cx,cy,S0;
+  if(PUP.photo&&PUP.mid&&PUP.face){cx=PUP.mid.x;cy=PUP.mid.y+PUP.jawLen*.35;S0=Math.max(50,dist(PUP.face.cornerL,PUP.face.cornerR)*2.8)}else{const m=P.mouth.pivot||{x:400,y:290};cx=m.x;cy=m.y;S0=150}
+  const V=new DOMMatrix().translate(w/2,h/2).scale(w/S0).translate(-cx,-cy);renderPuppet(x,V,pose,w,h)}catch(e){}}
+function renderMouthWin(){if($('#mouthwin').hidden)return;const ord=P.mouth.order;if(!ord.includes(mwSel))mwSel=ord[0];
+ $('#mw-grid').innerHTML=ord.map(k=>`<button data-mk="${esc(k)}" aria-pressed="${k===mwSel}"><canvas width="120" height="84"></canvas><b>${esc(mouthName(k))}</b><small>${esc((SOUNDS.find(s=>s[0]===mouthMeta(k).cat)||SOUNDS[7])[1].split(':')[0])}</small></button>`).join('');
+ $('#mw-grid').querySelectorAll('canvas').forEach((c,i)=>shapeThumb(c,ord[i]));
+ $('#mw-preset').innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('');
+ const m=mouthMeta(mwSel),base=VIS.some(v=>v[0]===mwSel);$('#mw-del').disabled=base;
+ $('#mw-edit').innerHTML=`<h4>Edit “${esc(mouthName(mwSel))}”</h4>
+  <label class="fld" for="mw-name">Name</label><input id="mw-name" class="txt" type="text" maxlength="40" value="${esc(mouthName(mwSel))}">
+  <label class="fld" for="mw-cat" style="margin-top:8px">Sound that shows it</label><select id="mw-cat" class="txt">${SOUNDS.map(s=>`<option value="${s[0]}" ${s[0]===m.cat?'selected':''}>${esc(s[1])}</option>`).join('')}</select>
+  ${PUP.photo&&PUP.face&&PUP.face.jaw?`<div class="row"><label for="mw-open">Jaw open</label><input type="range" id="mw-open" min="0" max="130" value="${Math.round(m.jaw[0]*100)}"><output id="mw-openo">${Math.round(m.jaw[0]*100)}%</output></div>
+  <div class="row"><label for="mw-wid">Mouth width</label><input type="range" id="mw-wid" min="70" max="130" value="${Math.round(m.jaw[1]*100)}"><output id="mw-wido">${Math.round(m.jaw[1]*100)}%</output></div>`:
+  `<div class="btns" style="margin-top:8px"><button class="ib" id="mw-draw">Draw this shape</button></div><p class="note">Opens Draw on this mouth frame. Onion skin shows the shape before it.</p>`}
+  <label class="chk"><input type="checkbox" id="mw-hold" ${mwHold?'checked':''}> Hold this shape on the puppet to preview it</label>`;
+ const opts=(any)=>(any?'<option value="*">Any shape</option>':'')+ord.map(k=>`<option value="${esc(k)}">${esc(mouthName(k))}</option>`).join('');
+ $('#mw-inb').checked=LIP.inb;
+ $('#mw-rules').innerHTML=LIP.rules.length?LIP.rules.map((r,i)=>`<div class="rule" data-ri="${i}"><select data-rf="a" class="ib">${opts(true)}</select><span>to</span><select data-rf="b" class="ib">${opts(true)}</select><span>via</span><select data-rf="via" class="ib">${opts(false)}</select><button class="ib" data-rx="${i}" aria-label="Remove in-between">×</button></div>`).join(''):'<p class="note">No in-betweens yet. They put a shape in for a moment when the mouth changes, for example Uh between Rest and Ah, so it opens less abruptly.</p>';
+ $('#mw-rules').querySelectorAll('.rule').forEach(el=>{const r=LIP.rules[+el.dataset.ri];for(const s of el.querySelectorAll('select'))s.value=r[s.dataset.rf]});mwLast=null}
+function newMouthShape(pi,dup){const p=P.mouth,pr=PRESETS[pi]||PRESETS[10];const key='m'+Date.now().toString(36);const c=mk();
+ const src=dup?mwSel:shapeFor(pr[1]);c.getContext('2d').drawImage(p.frames[src]||p.frames.rest,0,0);p.frames[key]=c;p.order.push(key);
+ let nm=dup?mouthName(mwSel)+' copy':pr[0];let n=2;while(Object.values(p.names).includes(nm))nm=(dup?mouthName(mwSel)+' copy ':pr[0]+' ')+n++;p.names[key]=nm;
+ p.meta[key]=dup?{cat:mouthMeta(mwSel).cat,jaw:mouthMeta(mwSel).jaw.slice()}:{cat:pr[1],jaw:pr[2].slice()};touch(p);updateInk(p);refreshVisInk();mwSel=key;renderMouthWin();renderLayers();scheduleSave();
+ toast(PUP.photo?'“'+nm+'” added. Set its jaw open and width.':'“'+nm+'” added as a copy of '+mouthName(src)+'. Tap Draw this shape to change it.')}
+function deleteMouthShape(){const p=P.mouth,k=mwSel;if(VIS.some(v=>v[0]===k))return;p.order=p.order.filter(x=>x!==k);delete p.frames[k];delete p.names[k];delete p.meta[k];LIP.rules=LIP.rules.filter(r=>r.a!==k&&r.b!==k&&r.via!==k);if(p.edit===k)p.edit='rest';mwSel='rest';touch(p);refreshVisInk();renderMouthWin();renderLayers();scheduleSave()}
+function suggestRules(){let mid=P.mouth.order.find(k=>mouthMeta(k).cat==='mid');if(!mid){newMouthShape(0);mid=mwSel}
+ const open=shapeFor('open'),round=shapeFor('round'),wide=shapeFor('wide');const add=(a,b,v)=>{if(a!==b&&v!==a&&v!==b&&!LIP.rules.some(r=>r.a===a&&r.b===b))LIP.rules.push({a,b,via:v})};
+ add('rest',open,mid);add(open,'rest',mid);add('rest',round,mid);add(wide,round,mid);add(round,wide,mid);LIP.inb=true;renderMouthWin();scheduleSave();toast('In-betweens added using '+mouthName(mid))}
+function updateMouthLive(key,open,src){if($('#mouthwin').hidden)return;$('#mw-meter').style.width=Math.round(clamp(open||0,0,1)*100)+'%';if(key===mwLast)return;mwLast=key;
+ $('#mw-now').textContent=mouthName(key);$('#mw-src').textContent=src;shapeThumb($('#mw-live'),key);document.querySelectorAll('#mw-grid [data-mk]').forEach(b=>b.classList.toggle('live',b.dataset.mk===key))}
+/* ---------- split a bone with a new joint ---------- */
+function boneSegAt(pt){let best=null,bd=14/view.s;for(const r of ROLES){if(r.kind!=='bone'&&r.kind!=='root')continue;const p=P[r.id];if(!p.pivot)continue;if(PUP.photo&&(r.id==='handL'||r.id==='handR'))continue;
+  const e=(r.custom?p.tip:null)||boneEnd(p);if(!e)continue;const d=segDist(pt,p.pivot,e);if(d<bd&&dist(pt,p.pivot)>10/view.s&&dist(pt,e)>10/view.s){bd=d;best={id:r.id,end:e}}}return best}
+function splitBoneAt(pt,seg){const par=seg.id,p=P[par],a=p.pivot,b=seg.end;const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1;const t=clamp(((pt.x-a.x)*dx+(pt.y-a.y)*dy)/L2,.12,.88);const hd={x:a.x+dx*t,y:a.y+dy*t};
+ const adopt=ROLES.filter(r=>r.parent===par&&!r.custom&&r.kind==='bone'&&!(PUP.photo&&(r.id==='handL'||r.id==='handR'))).map(r=>r.id);
+ let n=1;const base=p.role.name.replace(/ and .*/,'');while(CB.some(c=>c.name===base+' joint '+n))n++;
+ const c={id:'cb'+Date.now().toString(36),name:base+' joint '+n,parent:par,dangle:false,split:true,adopt,pos:{}};c.pos[cbKey()]={h:hd,t:{x:b.x,y:b.y}};
+ for(const o of CB)if(o.parent===par)o.parent=c.id;CB.push(c);addRole(c);applyCustomBones();rigged=false;autoRig(true);invalidateBones();renderRigList();renderCBList();renderLayers();scheduleSave();
+ toast('New joint added in '+p.role.name+'. Everything past it now bends there. Pose it in Animate.')}
 
 /* ---------- view & render ---------- */
 function fit(){const w=wrap.clientWidth,h=wrap.clientHeight;view.s=Math.min(w,h)/DOC*.94;view.x=(w-DOC*view.s)/2;view.y=(h-DOC*view.s)/2}
@@ -1526,6 +1692,7 @@ function frame(now){
   if(anim.playing){anim.f+=dt*anim.fps;if(anim.f>=anim.len){if(anim.loop){anim.f=0;restartSound()}else{anim.f=anim.len-1;playAnim(false)}}}
   if(anim.onion&&!anim.playing){ctx.globalAlpha=.2;for(const of of[-3,3]){const g=anim.f+of;if(g>=0&&g<anim.len)renderPuppet(ctx,V,animPose(g),stage.width,stage.height)}ctx.globalAlpha=1}
   const pose=animPose(anim.f),W=worldM(pose);lastW=W;lastPose=pose;renderPuppet(ctx,V,pose,stage.width,stage.height,W);ctx.setTransform(V.multiply(mirrorM()));
+  if(!$('#mouthwin').hidden)updateMouthLive(pose.vis,anim.peaks&&anim.peaks[Math.floor(anim.f)]||0,'From the timeline, frame '+(Math.floor(anim.f)+1));
   if(!anim.playing){const sp=P[anim.sel];if(sp&&(sp.pivot||sp.cen)){const pv0=sp.pivot||sp.cen,q=W[anim.sel].transformPoint(new DOMPoint(pv0.x,pv0.y));ctx.lineWidth=3/view.s;ctx.strokeStyle='#ff5a36';ctx.beginPath();ctx.arc(q.x,q.y,9/view.s,0,TAU);ctx.stroke();
     const tp=sp.tip||(boneAxis(sp)&&{x:pv0.x+boneAxis(sp).x*boneAxis(sp).L,y:pv0.y+boneAxis(sp).y*boneAxis(sp).L});if(tp){const t=W[anim.sel].transformPoint(new DOMPoint(tp.x,tp.y));ctx.setLineDash([6/view.s,5/view.s]);ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(t.x,t.y);ctx.stroke();ctx.setLineDash([])}}
    for(const k in LIMBS){if(!limbReady(k))continue;const g=grabPoint(k,W);ctx.beginPath();ctx.arc(g.x,g.y,14,0,TAU);ctx.lineWidth=2.5/view.s;ctx.strokeStyle='rgba(20,163,149,.75)';ctx.stroke()}}
@@ -1535,8 +1702,9 @@ function frame(now){
   let pose;
   if(play){const t=now-play.t0;if(t>play.tk.dur){stopPlay();pose=performPose(dt,now)}else{pose=frameAt(play.tk,t);$('#time').textContent=fmt(t)}}
   else{pose=performPose(dt,now);if(rec){const t=now-rec.t0;rec.take.frames.push({t,pose});$('#time').textContent=fmt(t)}}
-  if(!play)$('#visemeo').textContent='Mouth: '+(VIS.find(v=>v[0]===pose.vis)||VIS[0])[1];
+  if(!play)$('#visemeo').textContent='Mouth: '+mouthName(pose.vis);
   ensureView(pose);const W=worldM(pose);lastW=W;lastPose=pose;renderPuppet(ctx,V,pose,stage.width,stage.height,W);ctx.setTransform(V.multiply(mirrorM()));
+  if(!$('#mouthwin').hidden)updateMouthLive(pose.vis,F.open,play?'From the take':audioLive()?(micStream?'From the microphone':'From the audio file'):face.on&&face.data?'From the camera':mwHold?'Holding for preview':'Press Talk, play audio or use the mic');if(face.on)$('#bodystat').textContent=body.lm?(body.status||''):'';
   if(B.handles&&!play&&!exporting)for(const k in LIMBS){if(!limbReady(k))continue;const g=grabPoint(k,W);ctx.beginPath();ctx.arc(g.x,g.y,16,0,TAU);ctx.lineWidth=3/view.s;ctx.strokeStyle=LT[k].drag?'#ff5a36':'rgba(255,90,54,.55)';ctx.stroke()}
  }
  ctx.setTransform(1,0,0,1,0,0);
@@ -1546,21 +1714,21 @@ let CHK=null;function checker(){if(!CHK){const c=document.createElement('canvas'
 function drawBones(c){
  if(PUP.photo&&PUP.joints){const J=PUP.joints,lw=1/view.s;c.strokeStyle='rgba(20,163,149,.9)';c.lineWidth=4*lw;c.lineCap='round';
   for(const[a,b]of JLINKS){c.beginPath();c.moveTo(J[a].x,J[a].y);c.lineTo(J[b].x,J[b].y);c.stroke()}
-  for(const k of JN){const q=J[k];c.fillStyle=rigDrag&&rigDrag.j===k?'#ff5a36':'#fff';c.strokeStyle='#14a395';c.lineWidth=3*lw;c.beginPath();c.arc(q.x,q.y,10*lw*1.2,0,TAU);c.fill();c.stroke()}
+  for(const k of JN){const q=J[k];c.fillStyle=(rigDrag&&rigDrag.j===k)||(hlRow&&J2ROLE[k]===hlRow)?'#14a395':'#fff';c.strokeStyle='#14a395';c.lineWidth=3*lw;c.beginPath();c.arc(q.x,q.y,10*lw*1.2,0,TAU);c.fill();c.stroke()}
   if(rigDrag&&rigDrag.j){const q=J[rigDrag.j];c.font=(14*lw)+'px Outfit,sans-serif';c.fillStyle='#14a395';c.fillText(JLABEL[rigDrag.j],q.x+16*lw,q.y-12*lw)}
-  if(PUP.face){const F_=PUP.face;c.strokeStyle='#ff5a36';c.lineWidth=2*lw;for(const e of[F_.eyeL,F_.eyeR]){c.beginPath();c.ellipse(e.x,e.y,e.rx,e.ry,0,0,TAU);c.stroke()}
-   c.beginPath();c.moveTo(F_.cornerL.x,F_.cornerL.y);c.lineTo(F_.cornerR.x,F_.cornerR.y);c.setLineDash([5*lw,4*lw]);c.stroke();c.setLineDash([]);
-   for(const[n]of FACEPTS){const q=facePt(n),small=n.length===5;c.fillStyle=rigDrag&&rigDrag.fp===n?'#14a395':'#ff5a36';c.beginPath();c.arc(q.x,q.y,(small?5:8)*lw*1.2,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=2*lw;c.stroke()}
-   if(rigDrag&&rigDrag.fp){const q=facePt(rigDrag.fp);c.font=(14*lw)+'px Outfit,sans-serif';c.fillStyle='#ff5a36';c.fillText(FACEPTS.find(x=>x[0]===rigDrag.fp)[1],q.x+14*lw,q.y-12*lw)}}
+  if(PUP.face){const F_=PUP.face;c.strokeStyle=FACECOL.eyes;c.lineWidth=2*lw;for(const e of[F_.eyeL,F_.eyeR]){c.beginPath();c.ellipse(e.x,e.y,e.rx,e.ry,0,0,TAU);c.stroke()}
+   c.strokeStyle=FACECOL.mouth;c.beginPath();c.moveTo(F_.cornerL.x,F_.cornerL.y);c.lineTo(F_.cornerR.x,F_.cornerR.y);c.setLineDash([5*lw,4*lw]);c.stroke();c.setLineDash([]);
+   for(const[n]of FACEPTS){const q=facePt(n),small=n.length===5;c.fillStyle=rigDrag&&rigDrag.fp===n?'#fff':isMouthPt(n)?FACECOL.mouth:FACECOL.eyes;c.beginPath();c.arc(q.x,q.y,(small?5:8)*lw*1.2,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=2*lw;c.stroke()}
+   if(rigDrag&&rigDrag.fp){const q=facePt(rigDrag.fp);c.font=(14*lw)+'px Outfit,sans-serif';c.fillStyle=isMouthPt(rigDrag.fp)?FACECOL.mouth:FACECOL.eyes;c.fillText(FACEPTS.find(x=>x[0]===rigDrag.fp)[1],q.x+14*lw,q.y-12*lw)}}
   drawCustomBones(c,lw);
-  for(const r of ROLES){if(BODY.has(r.id)||r.internal||r.custom)continue;const p=P[r.id];if(!p.pivot)continue;const rr=7*lw;c.fillStyle='#fff';c.strokeStyle='#14a395';c.lineWidth=3*lw;c.beginPath();c.rect(p.pivot.x-rr,p.pivot.y-rr,rr*2,rr*2);c.fill();c.stroke()}
+  for(const r of ROLES){if(BODY.has(r.id)||r.internal||r.custom||!rigShown(r.id))continue;const p=P[r.id];if(!p.pivot)continue;const rr=7*lw;const col=r.id==='mouth'?FACECOL.mouth:FACECOL.eyes;c.fillStyle=hlRow===r.id?col:'#fff';c.strokeStyle=col;c.lineWidth=3*lw;c.beginPath();c.rect(p.pivot.x-rr,p.pivot.y-rr,rr*2,rr*2);c.fill();c.stroke()}
   return}
  const lw=1/view.s;
  for(const r of ROLES){const p=P[r.id];if(!p.pivot||r.custom)continue;const par=r.parent&&P[r.parent].pivot?P[r.parent].pivot:null;
   if(par&&r.kind==='bone'){c.strokeStyle='rgba(20,163,149,.85)';c.lineWidth=4*lw;c.beginPath();c.moveTo(par.x,par.y);c.lineTo(p.pivot.x,p.pivot.y);c.stroke()}
   if(r.kind==='bone'&&p.tip&&!ROLES.some(q=>q.parent===r.id&&q.kind==='bone'&&P[q.id].pivot)){c.setLineDash([5*lw,4*lw]);c.strokeStyle='rgba(20,163,149,.6)';c.lineWidth=2*lw;c.beginPath();c.moveTo(p.pivot.x,p.pivot.y);c.lineTo(p.tip.x,p.tip.y);c.stroke();c.setLineDash([])}}
- for(const r of ROLES){const p=P[r.id];if(!p.pivot||r.custom)continue;const rr=(r.kind==='feature'?6:9)*lw*1.2;
-  c.fillStyle=rigDrag&&rigDrag.id===r.id?'#ff5a36':'#fff';c.strokeStyle='#14a395';c.lineWidth=3*lw;c.beginPath();
+ for(const r of ROLES){const p=P[r.id];if(!p.pivot||r.custom||!rigShown(r.id))continue;const rr=(r.kind==='feature'?6:9)*lw*1.2;const col=r.id==='mouth'?FACECOL.mouth:r.kind==='feature'?FACECOL.eyes:'#14a395';const on=(rigDrag&&rigDrag.id===r.id)||hlRow===r.id;
+  c.fillStyle=on?col:'#fff';c.strokeStyle=col;c.lineWidth=3*lw;c.beginPath();
   if(r.kind==='feature')c.rect(p.pivot.x-rr,p.pivot.y-rr,rr*2,rr*2);else c.arc(p.pivot.x,p.pivot.y,rr,0,TAU);c.fill();c.stroke()}
 
  drawCustomBones(c,lw)}
@@ -1585,12 +1753,12 @@ stage.addEventListener('pointerdown',e=>{
  if(S.mode==='draw')toolDown(pt,e);
  else if(S.mode==='rig'){let best=null,bd=22/view.s;
   if(placeBone){placeBone=false;$('#cb-add').classList.remove('pri');addBoneAt(pt);return}
-  if(!(PUP.photo&&VIEWS[vSel]&&VIEWS[vSel].mirror)){let cbb=null,cbd=18/view.s;for(const c of CB){const q=P[c.id];if(!q||!q.pivot)continue;for(const[end,pp]of[['t',q.tip],['h',q.pivot]]){const d=dist(pt,pp);if(d<cbd){cbd=d;cbb={cb:c.id,end}}}}if(cbb){rigDrag={...cbb,pid:e.pointerId};return}}
+  if(!(PUP.photo&&VIEWS[vSel]&&VIEWS[vSel].mirror)){let cbb=null,cbd=18/view.s;for(const c of CB){const q=P[c.id];if(!q||!q.pivot)continue;for(const[end,pp]of[['t',q.tip],['h',q.pivot]]){const d=dist(pt,pp);if(d<cbd){cbd=d;cbb={cb:c.id,end}}}}if(cbb){undoPoint('rig');rigDrag={...cbb,pid:e.pointerId};return}}
   if(PUP.photo&&VIEWS[vSel]&&VIEWS[vSel].mirror){toast('This view is a mirror. Edit '+VIEWS[VIEWS[vSel].src].name+' instead.');return}
-  if(PUP.photo&&PUP.face){let fb=null,fd=16/view.s;for(const[n]of FACEPTS){const d=dist(pt,facePt(n));if(d<fd){fd=d;fb=n}}if(fb){rigDrag={fp:fb,pid:e.pointerId};return}}
-  if(PUP.photo&&PUP.joints){for(const k of JN){const d=dist(pt,PUP.joints[k]);if(d<bd){bd=d;best=k}}if(best){rigDrag={j:best,pid:e.pointerId};return}}
+  if(PUP.photo&&PUP.face){let fb=null,fd=16/view.s;for(const[n]of FACEPTS){const d=dist(pt,facePt(n));if(d<fd){fd=d;fb=n}}if(fb){undoPoint('rig');rigDrag={fp:fb,pid:e.pointerId};return}}
+  if(PUP.photo&&PUP.joints){for(const k of JN){const d=dist(pt,PUP.joints[k]);if(d<bd){bd=d;best=k}}if(best){undoPoint('rig');rigDrag={j:best,pid:e.pointerId};return}}
   for(const r of ROLES){const p=P[r.id];if(!p.pivot||(PUP.photo&&BODY.has(r.id)))continue;const d=dist(pt,p.pivot);if(d<bd){bd=d;best=r.id}}
-  if(best)rigDrag={id:best,pid:e.pointerId};else{gest={pan:true,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};startLongPress(e)}}
+  if(best){undoPoint('rig');rigDrag={id:best,pid:e.pointerId}}else{gest={pan:true,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};startLongPress(e)}}
  else{
   const mp=mirrorPt(pt);if(lastW)for(const k in LIMBS){if(!limbReady(k)||LT[k].drag)continue;const g=grabPoint(k,lastW);if(dist(mp,g)<60){
    const L=LIMBS[k],e2=restEff(k);const wp=lastW[L.e&&P[L.e].pivot?L.e:L.l].transformPoint(new DOMPoint(e2.x,e2.y));
@@ -1601,6 +1769,8 @@ stage.addEventListener('pointerdown',e=>{
 stage.addEventListener('pointermove',e=>{
  const pp=ptrs.get(e.pointerId);if(pp){pp.x=e.clientX;pp.y=e.clientY}
  const pt=toDoc(e);hover=e.pointerType==='touch'?null:pt;
+ if(S.mode==='rig'&&!gest){const hh=rigHit(pt);if(hh&&(e.pointerType!=='touch'||rigDrag)){showTip(hh.label,e.clientX,e.clientY,hh.col);highlightRow(hh.row)}else if(!rigDrag){hideTip()}}
+ if(S.mode==='animate'&&!anim.playing){if(adrag&&adrag.id){const pr=P[adrag.id];const v=evalTrack(adrag.id,anim.f);showTip((pr?pr.role.name:'')+(adrag.type==='rot'&&v?' · '+Math.round(v.rot*180/Math.PI)+'°':' · moving'),e.clientX,e.clientY,'#ff5a36')}else if(adrag&&adrag.type==='ik'){showTip(LIMBS[adrag.limb].name+' · posing',e.clientX,e.clientY,'#14a395')}else if(e.pointerType!=='touch'){const ps=animPose(anim.f),Wh=worldM(ps);const id=hitPart(mirrorPt(pt),Wh);if(id&&P[id])showTip(P[id].role.name,e.clientX,e.clientY);else hideTip()}}
  if(gest){if(gest.pan){view.x=gest.vx+e.clientX-gest.x;view.y=gest.vy+e.clientY-gest.y;return}
   const a=[...ptrs.values()];if(a.length>=2){const[p,q]=a;const d=Math.hypot(q.x-p.x,q.y-p.y),mx=(p.x+q.x)/2,my=(p.y+q.y)/2;const r=stage.getBoundingClientRect();
    const ns=clamp(gest.s*d/gest.d,.15,8);const ax=gest.mx-r.left,ay=gest.my-r.top;view.s=ns;view.x=ax-(ax-gest.vx)*ns/gest.s+(mx-gest.mx);view.y=ay-(ay-gest.vy)*ns/gest.s+(my-gest.my)}return}
@@ -1615,12 +1785,12 @@ const endPtr=e=>{ptrs.delete(e.pointerId);
  if(gest){if(ptrs.size<2&&!gest.pan)gest=null;else if(gest.pan&&!ptrs.size)gest=null;return}
  if(S.mode==='photo'){if(PH.stroke&&PH.stroke.pid===e.pointerId){if(PH.tool==='lasso'){if(PH.lasso.length>8){PH.lassoDone=true;toast('Loop drawn. Tap Auto cut out.')}else PH.lasso=[]}PH.stroke=null}return}
  if(S.mode==='draw')toolUp();
- else if(S.mode==='rig'){endLongPress();if(rigDrag){if(rigDrag.cb)invalidateBones();if(rigDrag.fp)buildFace();rigDrag=null;meshDirty=true;scheduleSave()}}
- else if(S.mode==='animate')animUp(e);
+ else if(S.mode==='rig'){endLongPress();hideTip();if(rigDrag){if(rigDrag.cb)invalidateBones();if(rigDrag.fp)buildFace();if(rigDrag.id&&P[rigDrag.id]&&P[rigDrag.id].pivot){RIGFIX[rigDrag.id]={...P[rigDrag.id].pivot};rigged=false;autoRig(true);invalidateBones();toast((PIVNAME[rigDrag.id]||P[rigDrag.id].role.name)+' moved. The rig now pivots from there.')}else if(rigDrag.j){toast(JLABEL[rigDrag.j]+' moved. The rig is updated.')}rigDrag=null;meshDirty=true;scheduleSave();renderRigList()}}
+ else if(S.mode==='animate'){animUp(e);hideTip()}
  else for(const k in LT)if(LT[k].drag&&LT[k].drag.pid===e.pointerId)LT[k].drag=null;
 };
 stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
-stage.addEventListener('pointerleave',()=>{hover=null});
+stage.addEventListener('pointerleave',()=>{hover=null;hideTip()});
 stage.addEventListener('pointermove',moveLongPress);stage.addEventListener('pointercancel',endLongPress);
 stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();
  if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);else{view.x-=e.deltaX;view.y-=e.deltaY}},{passive:false});
@@ -1661,7 +1831,21 @@ $('#smooth').addEventListener('input',e=>{S.smooth=e.target.value/100;$('#smooth
 $('#tol').addEventListener('input',e=>{S.tol=+e.target.value;$('#tolo').textContent=e.target.value});
 const bind=(id,obj,key,fn)=>$(id).addEventListener('change',e=>{obj[key]=e.target.checked;fn&&fn()});
 bind('#o-pressure',S,'pressure');bind('#o-mirror',S,'mirror');bind('#o-pencil',S,'pencil');bind('#o-dim',S,'dim');bind('#o-fillshape',S,'fillShape');bind('#o-sample',S,'sample');bind('#o-onion',S,'onion');bind('#o-bones',S,'bones');
-bind('#b-blink',B,'blink');bind('#b-breathe',B,'breathe');bind('#b-hair',B,'hair');bind('#b-spring',B,'spring');bind('#b-handles',B,'handles');bind('#b-mirror',B,'camMirror');bind('#b-turn',B,'turn');bind('#b-tarms',B,'trackArms');bind('#b-tlegs',B,'trackLegs');
+bind('#b-blink',B,'blink');bind('#b-breathe',B,'breathe');bind('#b-hair',B,'hair');bind('#b-spring',B,'spring');bind('#b-handles',B,'handles');bind('#b-mirror',B,'camMirror');bind('#b-turn',B,'turn');bind('#b-tarms',B,'trackArms');bind('#b-plant',B,'plant');bind('#b-tlegs',B,'trackLegs');
+document.addEventListener('click',e=>{if(e.target.closest('[data-mouthwin]'))openMouthWin()});
+$('#mw-close').onclick=()=>{$('#mouthwin').hidden=true;mwHold=false};
+{const head=$('#mw-head'),win=$('#mouthwin');let dg=null;head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=win.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};head.setPointerCapture(e.pointerId)});
+ head.addEventListener('pointermove',e=>{if(!dg)return;win.style.left=clamp(e.clientX-dg.dx,0,innerWidth-80)+'px';win.style.top=clamp(e.clientY-dg.dy,0,innerHeight-60)+'px';win.style.right='auto';win.style.bottom='auto'});head.addEventListener('pointerup',()=>dg=null)}
+$('#mw-grid').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(b){mwSel=b.dataset.mk;renderMouthWin()}});
+$('#mw-add').onclick=()=>newMouthShape(+$('#mw-preset').value,false);$('#mw-dup').onclick=()=>newMouthShape(0,true);$('#mw-del').onclick=deleteMouthShape;
+$('#mw-edit').addEventListener('input',e=>{const m=mouthMeta(mwSel);if(e.target.id==='mw-open'){m.jaw[0]=e.target.value/100;$('#mw-openo').textContent=e.target.value+'%';mwLast=null}if(e.target.id==='mw-wid'){m.jaw[1]=e.target.value/100;$('#mw-wido').textContent=e.target.value+'%';mwLast=null}});
+$('#mw-edit').addEventListener('change',e=>{const m=mouthMeta(mwSel);if(e.target.id==='mw-name'){const n=e.target.value.trim();if(n){P.mouth.names[mwSel]=n;renderLayers()}}if(e.target.id==='mw-cat')m.cat=e.target.value;if(e.target.id==='mw-hold')mwHold=e.target.checked;if(e.target.id==='mw-open'||e.target.id==='mw-wid'||e.target.id==='mw-name'||e.target.id==='mw-cat')renderMouthWin();scheduleSave()});
+$('#mw-edit').addEventListener('click',e=>{if(e.target.id==='mw-draw'){P.mouth.edit=mwSel;S.active='mouth';setMode('draw');renderLayers();toast('Drawing '+mouthName(mwSel)+' on the Mouth layer')}});
+$('#mw-inb').addEventListener('change',e=>{LIP.inb=e.target.checked;scheduleSave()});
+$('#mw-addrule').onclick=()=>{const o=P.mouth.order;LIP.rules.push({a:'rest',b:shapeFor('open'),via:o.find(k=>mouthMeta(k).cat==='mid')||o[o.length-1]});renderMouthWin();scheduleSave()};
+$('#mw-suggest').onclick=suggestRules;
+$('#mw-rules').addEventListener('change',e=>{const s=e.target.closest('[data-rf]');if(!s)return;const r=LIP.rules[+s.closest('.rule').dataset.ri];r[s.dataset.rf]=s.value;scheduleSave()});
+$('#mw-rules').addEventListener('click',e=>{const x=e.target.closest('[data-rx]');if(x){LIP.rules.splice(+x.dataset.rx,1);renderMouthWin();scheduleSave()}});
 $('#cb-add').onclick=()=>{placeBone=!placeBone;$('#cb-add').classList.toggle('pri',placeBone);if(placeBone){if(S.mode!=='rig')setMode('rig');toast('Tap where the new bone should start.')}};
 $('#cb-list').addEventListener('click',e=>{const r=e.target.closest('[data-cbr]');if(r){renameBone(r.dataset.cbr);return}const x=e.target.closest('[data-cbx]');if(x)deleteBone(x.dataset.cbx)});
 $('#cb-list').addEventListener('change',e=>{const d=e.target.closest('[data-cbd]');if(d){const c=CB.find(q=>q.id===d.dataset.cbd);if(c){c.dangle=d.checked;scheduleSave()}}});
@@ -1693,7 +1877,7 @@ $('#layers').addEventListener('click',e=>{
 });
 function updateHud(){const p=P[S.active];const hud=$('#hud');
  if(S.mode==='draw')hud.textContent='Drawing on: '+p.role.name+(p.role.vis?' · '+VIS.find(v=>v[0]===p.edit)[1]:'');
- else if(S.mode==='rig')hud.textContent=rigged?'Drag joints to adjust · teal lines are bones':'Press Auto-rig to build the skeleton';
+ else if(S.mode==='rig')hud.textContent=rigged?'Drag joints to adjust · point at a handle to see its name · right-click to add a bone':'Press Auto-rig to build the skeleton';
  else if(S.mode==='photo')hud.textContent=!PH.orig?'Tap the sheet or Choose photo to start':{lasso:'Draw a loose loop around the puppet',keep:'Paint to bring back parts of the puppet',remove:'Paint to remove background',magic:'Tap a background area to remove similar colours'}[PH.tool];
  else if(S.mode==='animate')hud.textContent=anim.playing?'Playing':'Drag parts to pose · drag hands and feet for IK · keys go on the current frame';
  else hud.textContent=play?'Playing take':'Pointer steers the head · drag hands and feet'}
@@ -1717,7 +1901,9 @@ function setMode(m){if(rec)toggleRec();if(play)stopPlay();F.view=null;F.vfrom=nu
  if(m==='animate')renderAnimPanel();if(m==='rig'||m==='photo'){renderFaceBox();renderViews();renderCBList()}if(m==='animate'||m==='perform'||m==='photo')requestAnimationFrame(()=>requestAnimationFrame(fit));
  renderRigList();updateHud();requestAnimationFrame(()=>{lastW_=0;sizeStage()})}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
-$('#autorig').onclick=()=>autoRig(false);
+$('#autorig').onclick=()=>{rigged=false;autoRig(false);invalidateBones()};
+$('#rig-reset').onclick=async()=>{const v=await dialog({title:'Reset joints to automatic?',body:'<p class="note">Every joint you moved goes back to where the app found it. You can undo this.</p>',buttons:[{label:'Cancel',value:null},{label:'Reset joints',primary:true,value:'ok'}]});if(v!=='ok')return;undoPoint('rig');RIGFIX={};
+ if(PUP.photo&&PUP.img&&!VIEWS[vSel].mirror){const nj=detectJoints();for(const k in nj)PUP.joints[k]=nj[k];applyPhotoRig()}rigged=false;autoRig(true);invalidateBones();renderRigList();toast('Joints reset')};
 $('#flips').addEventListener('click',e=>{const b=e.target.closest('[data-flip]');if(b){flip[b.dataset.flip]=!flip[b.dataset.flip];renderRigList();scheduleSave()}});
 $('#undo').onclick=()=>S.mode==='photo'?photoUndo():undo();$('#redo').onclick=redo;
 // photo & deformation UI
@@ -1755,7 +1941,7 @@ $('#a-prev').onclick=()=>{if(anim.playing)playAnim(false);setFrame(Math.round(an
 $('#a-next').onclick=()=>{if(anim.playing)playAnim(false);setFrame(Math.round(anim.f)+1)};
 function addKeyNow(){const v=evalTrack(anim.sel,anim.f);setKey(anim.sel,v?{}:{});renderAnimPanel();toast('Key added on frame '+(Math.round(anim.f)+1))}
 $('#a-key').onclick=addKeyNow;
-$('#a-del').onclick=()=>{if(delKey(anim.sel,Math.round(anim.f)))toast('Key deleted');renderAnimPanel()};
+$('#a-del').onclick=()=>{const f=Math.round(anim.f);if(delKey(anim.sel,f))toast('Key deleted');else toast('No key on this row at frame '+(f+1)+'. Right-click the timeline for more options.');renderAnimPanel()};
 $('#a-zin').onclick=()=>{anim.zoom=clamp(anim.zoom*1.3,4,40)};$('#a-zout').onclick=()=>{anim.zoom=clamp(anim.zoom/1.3,4,40)};
 $('#a-exp').onclick=exportAnim;
 $('#an-drag').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b){anim.dm=b.dataset.dm;renderAnimPanel()}});
@@ -1764,8 +1950,8 @@ xfIn('#an-rot',v=>({rot:v*Math.PI/180}));xfIn('#an-x',v=>({x:v}));xfIn('#an-y',v
 $('#an-strip').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;const cur=evalTrack(anim.sel,anim.f);let mode=cur&&cur.k0.sym?cur.k0.sym.mode:'single';if(mode==='loop')mode='single';setKey(anim.sel,{sym:{k:b.dataset.sk,mode}});renderAnimPanel()});
 $('#an-mode').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;const cur=evalTrack(anim.sel,anim.f);const k=cur&&cur.k0.sym?cur.k0.sym.k:symOrder(anim.sel)[0];setKey(anim.sel,{sym:{k,mode:b.dataset.sm}});renderAnimPanel()});
 $('#an-edit').onclick=()=>{const id=anim.sel;if(id==='__blink'){if(PUP.photo){setMode('rig');toast('Blinks on a photo puppet come from the eye rings in Rig.');return}S.active='eyesClosed'}else if(PUP.photo&&BODY.has(id)){setMode('photo');return}else S.active=id;setMode('draw');renderLayers()};
-$('#an-tw').addEventListener('change',e=>{const v=evalTrack(anim.sel,anim.f);if(v&&v.k0.f<=anim.f){v.k0.tw=e.target.checked;scheduleSave()}renderAnimPanel()});
-$('#an-ease').addEventListener('input',e=>{const v=evalTrack(anim.sel,anim.f);if(v&&v.k0.f<=anim.f){v.k0.ease=+e.target.value;scheduleSave()}renderAnimPanel()});
+$('#an-tw').addEventListener('change',e=>{undoPoint('anim');const v=evalTrack(anim.sel,anim.f);if(v&&v.k0.f<=anim.f){v.k0.tw=e.target.checked;scheduleSave()}renderAnimPanel()});
+$('#an-ease').addEventListener('input',e=>{undoPoint('anim');const v=evalTrack(anim.sel,anim.f);if(v&&v.k0.f<=anim.f){v.k0.ease=+e.target.value;scheduleSave()}renderAnimPanel()});
 $('#an-load').onclick=()=>{ensureAC();anim.wantSound=true;$('#f-audio').click()};
 $('#an-usesnd').onclick=()=>{if(aud.buf){setSound(aud.buf);renderAnimPanel();toast('Soundtrack set. Tap Auto lip-sync to key the mouth.')}};
 $('#an-lip').onclick=autoLipSync;$('#an-bake').onclick=bakeTake;
@@ -1810,8 +1996,10 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{});
 
 /* ---------- menu bar, dialogs and saved projects ---------- */
-const APP_VERSION='0.7.0';
+const APP_VERSION='0.9.0';
 const CHANGES=[
+ ['0.9.0',['Feet stay planted in Perform while the body moves (Behaviours, Feet stay planted)','Body tracking loads a second way if the first fails, shows the skeleton it sees over the camera picture, and says whether it can see your arms','Right-click a bone in Rig and choose Add a joint here to split it in two','Mouth shapes window: see the live mouth shape, tweak each one, add new ones from presets, choose which sound shows each, and set in-betweens']],
+ ['0.8.0',['Undo and redo now cover timeline keys and rig changes','Right-click the timeline (press and hold on iPad) to delete, copy, paste, tween or ease keys, insert or remove frames, or clear a row','A label shows which joint you are pointing at or dragging, and its row lights up in the Rig list','Handles are colour-coded: body joints, eyes and brows, mouth and jaw, extra bones','Joints you move in Rig stay moved and the rig updates from there; Update rig and Reset joints buttons']],
  ['0.7.0',['Webcam body tracking: your arms and legs move the puppet\'s, and leaning tilts its body (on your own site, not inside Claude)','Right-click the stage in Rig (press and hold on iPad) to add a bone anywhere','Extra bones bend the drawing or photo around them, can swing in Perform, and get their own rows in Animate']],
  ['0.6.0',['File, Edit, View and Help menus','Saved projects in the app: New, Open, Save, Save as, Rename','Asks before throwing away unsaved changes','Keyboard shortcuts for Save and Open','The bull example was removed; the demo character opens instead']],
  ['0.5.1',['Renamed to Puppetwerx']],
@@ -1857,7 +2045,7 @@ async function doOpen(){let list=[];try{list=await libList()}catch(e){}
    const d=e.target.closest('[data-del]');if(d){if(arm!==d.dataset.del){arm=d.dataset.del;d.textContent='Tap again';return}await idbDel(META+arm);await idbDel(PROJ+arm);if(proj.id===arm){proj.id=null;markDirty()}d.closest('.pcard').remove();toast('Deleted')}}}});
  if(!v)return;if(v==='file'){if(await confirmDiscard())$('#f-proj').click();return}
  if(v.startsWith('id:')){if(await confirmDiscard())openFromLibrary(v.slice(3))}}
-function resetPuppet(){clearCustom();PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;anim.tracks={};anim.f=0;for(const r of ROLES)resetFrames(P[r.id]);
+function resetPuppet(){clearCustom();RIGFIX={};LIP.rules=[];P.mouth.meta={};PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;anim.tracks={};anim.f=0;for(const r of ROLES)resetFrames(P[r.id]);
  for(const r of ROLES){updateInk(P[r.id]);touch(P[r.id]);P[r.id].pivot=null;P[r.id].visible=true}refreshVisInk();rigged=false;takes.length=0;selTake=-1;U.length=R.length=0;undoBtns()}
 function afterNew(name){proj.id=null;proj.name=name||'Untitled puppet';renderLayers();renderTakes();renderRigList();scheduleSave();proj.dirty=false;updateTitle()}
 async function newBlank(){if(!await confirmDiscard())return;resetPuppet();afterNew();setMode('draw');toast('Blank puppet ready. Start with the torso.')}
@@ -1870,7 +2058,7 @@ function exportVideoMenu(){if(S.mode==='animate'||(S.mode!=='perform'&&Object.ke
  toast('Record a take in Perform, or add keys in Animate, then export.')}
 function symFrame(kind){if(S.mode!=='draw'){setMode('draw')}renderLayers();const b=document.querySelector(`[data-fa="${kind}"]`);if(b)b.click()}
 function toggleOpt(id){const c=$(id);c.checked=!c.checked;c.dispatchEvent(new Event('change'))}
-async function clearKeys(){const v=await dialog({title:'Clear all keys?',body:'<p class="note">Every key on the timeline is removed. Your drawings and rig stay.</p>',buttons:[{label:'Cancel',value:null},{label:'Clear keys',primary:true,value:'ok'}]});if(v==='ok'){anim.tracks={};renderAnimPanel();scheduleSave();toast('All keys cleared')}}
+async function clearKeys(){const v=await dialog({title:'Clear all keys?',body:'<p class="note">Every key on the timeline is removed. Your drawings and rig stay.</p>',buttons:[{label:'Cancel',value:null},{label:'Clear keys',primary:true,value:'ok'}]});if(v==='ok'){undoPoint('anim');anim.tracks={};renderAnimPanel();scheduleSave();toast('All keys cleared')}}
 function showShortcuts(){const rows=[['Save',MODK+'S'],['Save as',MODK+'Shift+S'],['Open',MODK+'O'],['Undo',MODK+'Z'],['Redo',MODK+'Shift+Z'],['Brush, eraser, smudge, fill','B, E, S, G'],['Line, rectangle, ellipse','L, U, O'],['Eyedropper, move','I, V'],['Brush size','[ and ]'],['Triggers in Perform','1 to 8'],['Record a take','R'],['Play take or animation','Space'],['Previous and next frame',', and .'],['Add key, delete key','K, Delete'],['Zoom on the stage',MODK+'scroll or pinch']];
  dialog({title:'Keyboard shortcuts',body:`<table class="kt">${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><kbd>${esc(r[1])}</kbd></td></tr>`).join('')}</table>`,buttons:[{label:'Close',primary:true,value:null}]})}
 function showWhatsNew(){dialog({title:'What’s new in Puppetwerx',wide:true,body:CHANGES.map(([v,items])=>`<h4>v${v}</h4><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join(''),buttons:[{label:'Close',primary:true,value:null}]})}
@@ -1890,7 +2078,7 @@ const MENUS=[
   {l:'Add key',k:'K',r:()=>{setMode('animate');addKeyNow()}},{l:'Delete key',k:'Del',r:()=>{if(delKey(anim.sel,Math.round(anim.f)))toast('Key deleted');renderAnimPanel()},d:()=>S.mode!=='animate'},{l:'Clear all keys…',r:clearKeys,d:()=>!Object.keys(anim.tracks).length}]],
  ['View',()=>[
   ...[['draw','Draw'],['photo','Photo'],['rig','Rig'],['animate','Animate'],['perform','Perform']].map(([m,l])=>({l,c:S.mode===m,r:()=>setMode(m)})),'-',
-  {l:'Zoom in',r:()=>zoomAt(1.25,wrap.clientWidth/2,wrap.clientHeight/2)},{l:'Zoom out',r:()=>zoomAt(.8,wrap.clientWidth/2,wrap.clientHeight/2)},{l:'Fit to window',r:fit},'-',
+  {l:'Zoom in',r:()=>zoomAt(1.25,wrap.clientWidth/2,wrap.clientHeight/2)},{l:'Zoom out',r:()=>zoomAt(.8,wrap.clientWidth/2,wrap.clientHeight/2)},{l:'Fit to window',r:fit},'-',{l:'Mouth shapes window',c:!$('#mouthwin').hidden,r:()=>{if($('#mouthwin').hidden)openMouthWin();else $('#mouthwin').hidden=true}},'-',
   {l:'Onion skin in Draw',c:S.onion,r:()=>toggleOpt('#o-onion')},{l:'Dim other parts',c:S.dim,r:()=>toggleOpt('#o-dim')},{l:'Show bones in Rig',c:S.bones,r:()=>toggleOpt('#o-bones')},{l:'Onion skin in Animate',c:anim.onion,r:()=>toggleOpt('#an-onion')}]],
  ['Help',()=>[{l:'Keyboard shortcuts',r:showShortcuts},{l:'What’s new',r:showWhatsNew},{l:'About Puppetwerx',r:showAbout}]]];
 let menuItems=[];
