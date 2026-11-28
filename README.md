@@ -10,6 +10,7 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 - Eight brushes: ink pen, pencil, marker, paint, airbrush, watercolour, charcoal and calligraphy
 - Eraser, smudge, fill, line, rectangle, ellipse, eyedropper and move
 - Apple Pencil pressure, smoothing, mirror symmetry, onion skin, undo and redo
+- A bone guide shows the skeleton while you draw, so you can draw each part over its bone
 - Every body part is a symbol with its own frames, for hand poses, expressions and mouth shapes
 
 **Rig**
@@ -17,6 +18,8 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 - Arm and leg IK, so dragging a hand or foot poses the whole limb
 - Right-click the stage (press and hold on iPad) to add an extra bone anywhere, such as a tail, ears or a sword. It bends the drawing or photo around it and can swing in Perform
 - Soft bend: parts curve around each joint instead of hinging
+- Finger bones: press and drag from knuckle to fingertip to add small bones that bend each finger
+- Copy one side of the rig to the other, extra bones included
 
 **Photo puppets**
 - Cut a puppet out of a photo with a loop, auto cut out, and Keep, Remove and Magic erase brushes
@@ -29,12 +32,15 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 - Triggers for wave, jump, nod, surprise, shrug, talk, turn around and spin
 - Lip sync from an audio file or the microphone, with a Mouth shapes window for building phonemes and in-betweens
 - Webcam tracking of your face and body: head, blinks, brows, gaze and mouth, plus arms, legs and lean
+- Feet stay planted and the body leans from the ankles when you move sideways
+- A pose library: save body and hand poses and hold them live with Shift+1 to 9
 - Record takes and export them as video with sound
 
 **Animate**
 - A timeline with a row for each part, plus Mouth, Blink and View rows
 - Pose by dragging parts on the stage; each change sets a key on the current frame
 - Tweens with ease in and ease out
+- Tap a saved pose to key it on the current frame
 - Symbols can Loop, Play once or show a Single frame, like Loopwerx
 - Auto lip-sync from a soundtrack, and recorded takes can be turned into editable keys
 

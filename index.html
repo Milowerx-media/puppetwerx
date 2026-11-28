@@ -63,6 +63,10 @@ button{cursor:pointer}
 .mwgrid button.live{background:color-mix(in srgb,var(--bone) 16%,var(--raise))}
 .rule{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0}.rule select{min-height:36px;padding:0 6px;font-size:13px;max-width:112px}.rule span{font-size:13px;color:var(--muted)}
 @media(max-width:760px){.fwin{right:8px;left:8px;width:auto;top:auto;bottom:8px;max-height:70vh}}
+.poselist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.posechip{border:1px solid var(--line);background:var(--raise);border-radius:10px;padding:6px 10px;display:grid;text-align:left;font-size:14px;font-weight:600;min-height:44px}
+.posechip small{font-weight:400;font-size:11px;color:var(--muted)}.posechip kbd{justify-self:start;margin-bottom:2px}
+.posechip.on{border-color:var(--bone);box-shadow:0 0 0 1px var(--bone)}
 .mh{font-size:12px;color:var(--muted);padding:6px 10px 4px}
 .tip{position:fixed;z-index:58;pointer-events:none;background:var(--raise);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap}
 .tip[hidden]{display:none}
@@ -207,7 +211,7 @@ body[data-mode=animate] #atl{display:block}
 </head>
 <body data-mode="draw">
 <header class="top">
- <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#ff5a36"/><rect x="10" y="17" width="12" height="11" rx="4" fill="#14a395"/><path d="M16 3V0M9 5 7 2M23 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Puppetwerx</span><small class="ver" title="Puppetwerx version">v0.9.0</small></div>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#ff5a36"/><rect x="10" y="17" width="12" height="11" rx="4" fill="#14a395"/><path d="M16 3V0M9 5 7 2M23 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Puppetwerx</span><small class="ver" title="Puppetwerx version">v0.10.0</small></div>
  <nav class="menubar" id="menubar" aria-label="Menus"></nav>
  <span class="projname" id="projname"></span>
  <nav class="tabs" role="group" aria-label="Mode">
@@ -256,6 +260,7 @@ body[data-mode=animate] #atl{display:block}
    <label class="chk"><input type="checkbox" id="o-dim" checked> Dim other parts</label>
    <label class="chk"><input type="checkbox" id="o-fillshape"> Fill shapes</label>
    <label class="chk"><input type="checkbox" id="o-sample" checked> Fill sees all parts</label>
+   <label class="chk"><input type="checkbox" id="o-guide" checked> Show bones while drawing</label>
    <label class="chk"><input type="checkbox" id="o-onion" checked> Onion skin (see the frame before)</label>
    <h3>Puppet parts</h3>
    <p class="note">Each part is a symbol with its own frames: tap a part, then use the frame buttons under it to add hand poses, mouth shapes or expressions. Draw each part on its own layer. Left and right are as seen on screen. Let joints overlap a little so the rig can find them.</p>
@@ -327,8 +332,11 @@ body[data-mode=animate] #atl{display:block}
    <label class="chk" style="margin-top:8px"><input type="checkbox" id="o-bones" checked> Show bones</label>
    <h3>Extra bones</h3>
    <p class="note">Right-click the stage (press and hold on iPad) to add a bone anywhere: a tail, ears, a sword or a belly. It follows the nearest bone and the drawing around it bends with it. Drag its round end to aim it.</p>
-   <div class="btns"><button class="ib" id="cb-add">+ Add bone (then tap the stage)</button></div>
+   <div class="btns"><button class="ib" id="cb-add">+ Add bones (press and drag)</button></div>
    <div id="cb-list"></div>
+   <h3>Mirror the rig</h3>
+   <p class="note">Copies joint moves and extra bones (fingers included) from one side to the other, flipped across the middle of the body.</p>
+   <div class="btns"><button class="ib" id="mir-lr">Copy left side to right</button><button class="ib" id="mir-rl">Copy right side to left</button></div>
    <h3>Deformation</h3>
    <label class="chk"><input type="checkbox" id="o-soft" checked> Soft bend at joints</label>
    <div class="row"><label for="softness">Softness</label><input type="range" id="softness" min="0" max="100" value="45"><output id="softo">45%</output></div>
@@ -368,6 +376,10 @@ body[data-mode=animate] #atl{display:block}
    <h3>Sound and lip sync</h3>
    <p class="note" id="an-snd"></p>
    <div class="btns"><button class="ib" id="an-load">Load audio…</button><button class="ib" id="an-usesnd">Use as soundtrack</button><button class="ib pri" id="an-lip">Auto lip-sync</button><button class="ib" data-mouthwin>Mouth shapes…</button></div>
+   <h3>Pose library</h3>
+   <p class="note">Tap a pose to key it on the current frame. Right-click or press and hold a pose to rename, update or delete it.</p>
+   <div class="poselist"></div>
+   <div class="btns"><button class="ib" data-savepose>Save pose…</button></div>
    <h3>From a performance</h3>
    <p class="note">Turn a take recorded in Perform into keys you can edit frame by frame.</p>
    <button class="ib" id="an-bake">Bake a take into keys</button>
@@ -392,6 +404,9 @@ body[data-mode=animate] #atl{display:block}
    <p class="note" id="instatus">Move the pointer to steer the head and eyes. Drag a hand or foot to pose it; several fingers can drag at once.</p>
    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
    <p class="note" id="visemeo">Mouth: Rest</p>
+   <h3>Pose library</h3>
+   <div class="poselist"></div>
+   <div class="btns"><button class="ib" data-savepose>Save pose…</button><button class="ib" id="pose-release">Let go of held poses</button></div>
    <h3>Triggers</h3>
    <div class="trig">
     <button class="ib" data-trig="wave">Wave <kbd>1</kbd></button>
@@ -414,6 +429,7 @@ body[data-mode=animate] #atl{display:block}
    <label class="chk"><input type="checkbox" id="b-tarms" checked> Camera moves the arms</label>
    <label class="chk"><input type="checkbox" id="b-tlegs"> Camera moves the legs</label>
    <label class="chk"><input type="checkbox" id="b-plant" checked> Feet stay planted</label>
+   <label class="chk"><input type="checkbox" id="b-sway" checked> Body leans from the feet when you move sideways</label>
    <h3>Background</h3>
    <div class="bgs" id="bgs"></div>
   </div>
@@ -532,8 +548,8 @@ const BR={
  nib:{name:'Calligraphy',dab:'nib',sp:.05,ps:.6,size:22},
 };
 const S={mode:'draw',tool:'brush',brush:'ink',color:'#2b2523',size:10,opacity:1,smooth:.45,tol:48,
- pressure:true,mirror:false,pencil:false,dim:true,fillShape:false,sample:true,active:'head',bones:true,bg:'#fffdf9',soft:true,softness:.45,onion:true};
-const B={blink:true,breathe:true,hair:true,spring:true,handles:true,camMirror:true,turn:true,trackArms:true,trackLegs:false,plant:true};
+ pressure:true,mirror:false,pencil:false,dim:true,fillShape:false,sample:true,active:'head',bones:true,bg:'#fffdf9',soft:true,softness:.45,onion:true,boneGuide:true};
+const B={blink:true,breathe:true,hair:true,spring:true,handles:true,camMirror:true,turn:true,trackArms:true,trackLegs:false,plant:true,sway:true};
 const view={s:1,x:0,y:0,fitted:false};
 const stage=$('#stage'),ctx=stage.getContext('2d'),wrap=$('#wrap');
 const sc=mk(),sctx=sc.getContext('2d');
@@ -829,7 +845,9 @@ function performPose(dt,now){
  F.turn=lerp(F.turn,turn,k);F.nod=lerp(F.nod,nod,k);F.tilt=lerp(F.tilt,tilt,k);F.brow=lerp(F.brow,brow,k);F.gx=lerp(F.gx,gx,k*1.4);F.gy=lerp(F.gy,gy,k*1.4);F.open=lerp(F.open,open,k*1.5);
  const breathe=B.breathe?Math.sin(tsec*TAU/3.6):0;
  // body
- pose.off.torso={x:F.turn*6,y:rootY+breathe*1.5};pose.rot.torso=F.tilt*.3;pose.sc.torso={x:1,y:1+breathe*.006};
+ let swIn=turn;if(fd&&fd.sx!=null)swIn=fd.sx;if(face.on&&body.data){const v=$('#cam'),asp=(v.videoWidth/v.videoHeight)||1.333;swIn=clamp(((body.data.sh[0].x+body.data.sh[1].x)/2/asp-.5)*2.4,-1,1)}
+ F.sway=lerp(F.sway||0,swIn,k*.5);const LL=B.sway?legLength():0;const th=LL?F.sway*.2:0;
+ pose.off.torso={x:F.turn*(LL?0:6)+Math.sin(th)*LL,y:rootY+breathe*1.5+LL*(1-Math.cos(th))};pose.rot.torso=F.tilt*.3+th;pose.sc.torso={x:1,y:1+breathe*.006};
  pose.rot.head=F.tilt;pose.off.head={x:F.turn*10,y:F.nod*8};if(headSc!==1)pose.sc.head={x:headSc,y:headSc};
  const fx=F.turn*20,fy=F.nod*14;
  for(const id of['eyes','pupils','eyesClosed','mouth'])pose.off[id]={x:fx,y:fy};
@@ -862,7 +880,7 @@ function performPose(dt,now){
   if(T.on)solveIK(kk,T,Mt,pose,T.sg);
   else{const sw=Math.sin(tsec*1.3+(L.sign>0?0:1.7))*.025*(kk.startsWith('arm')?1:0);pose.rot[L.u]=sw;pose.rot[L.l]=sw*.6}
  }
- dangleBones(pose,dt);
+ dangleBones(pose,dt);applyHeld(pose,now);
  applyFaceRig(pose,pose.vis==='rest'?0:clamp(.55+F.open,.55,1.2));
  return pose;
 }
@@ -925,7 +943,8 @@ function trackFace(now){
  let vis='rest';if(puck>.45&&jaw<.5)vis='oo';else if(jaw>.18)vis=(smile+stretch>.5?'ee':'ah');else if(smile+stretch>.7)vis='ee';
  const gx=((bs.eyeLookOutLeft||0)-(bs.eyeLookInLeft||0)+(bs.eyeLookInRight||0)-(bs.eyeLookOutRight||0))/2;
  const gy=((bs.eyeLookDownLeft||0)+(bs.eyeLookDownRight||0)-(bs.eyeLookUpLeft||0)-(bs.eyeLookUpRight||0))/2;
- face.data={turn:clamp(yaw*mir*2.2,-1,1),nod:clamp(-pitch*2.2,-1,1),tilt:clamp(roll*mir,-.6,.6),brow:clamp(((bs.browInnerUp||0)+((bs.browOuterUpLeft||0)+(bs.browOuterUpRight||0))/2)*1.2,0,1),
+ const nose=res.faceLandmarks&&res.faceLandmarks[0]&&res.faceLandmarks[0][4];
+ face.data={sx:nose?clamp(((mir<0?1-nose.x:nose.x)-.5)*2.4,-1,1):null,turn:clamp(yaw*mir*2.2,-1,1),nod:clamp(-pitch*2.2,-1,1),tilt:clamp(roll*mir,-.6,.6),brow:clamp(((bs.browInnerUp||0)+((bs.browOuterUpLeft||0)+(bs.browOuterUpRight||0))/2)*1.2,0,1),
   gx:clamp(gx*2*mir,-1,1),gy:clamp(gy*2,-1,1),blink:((bs.eyeBlinkLeft||0)+(bs.eyeBlinkRight||0))/2>.5,blinkAmt:(v=>v>.55?1:v>.3?.5:0)(((bs.eyeBlinkLeft||0)+(bs.eyeBlinkRight||0))/2),vis,open:clamp(jaw*1.6,0,1)};
 }
 function status(m){$('#instatus').textContent=m}
@@ -972,10 +991,10 @@ async function exportVideo(base,durMs,poseAt,audioBuf,btn){
 
 /* ---------- project save / load ---------- */
 function serialize(){const parts={};for(const r of ROLES){const p=P[r.id];const fr={};for(const k in p.frames)fr[k]=p.ink?p.frames[k].toDataURL('image/png'):null;parts[r.id]={frames:fr,visible:p.visible,order:p.order,names:p.names,meta:p.meta||null}}
- return{app:'puppet-studio',v:3,lip:{inb:LIP.inb,rules:LIP.rules},rigFix:RIGFIX,customBones:CB.map(c=>({id:c.id,name:c.name,parent:c.parent,dangle:c.dangle,pos:c.pos})),meta:{id:proj.id,name:proj.name,dirty:proj.dirty},parts,flip,bg:S.bg,rigged,soft:S.soft,softness:S.softness,pup:PUP.photo&&PUP.img?{img:PUP.img.toDataURL('image/png'),joints:PUP.joints,face:PUP.face}:null,views:PUP.photo&&VIEWS.length?serializeViews():null,vSel,anim:{fps:anim.fps,len:anim.len,tracks:anim.tracks},takes:takes.map(t=>({name:t.name,dur:t.dur,frames:t.frames}))}}
+ return{app:'puppet-studio',v:3,poses:POSES,lip:{inb:LIP.inb,rules:LIP.rules},rigFix:RIGFIX,customBones:CB.map(c=>({id:c.id,name:c.name,parent:c.parent,dangle:c.dangle,pos:c.pos})),meta:{id:proj.id,name:proj.name,dirty:proj.dirty},parts,flip,bg:S.bg,rigged,soft:S.soft,softness:S.softness,pup:PUP.photo&&PUP.img?{img:PUP.img.toDataURL('image/png'),joints:PUP.joints,face:PUP.face}:null,views:PUP.photo&&VIEWS.length?serializeViews():null,vSel,anim:{fps:anim.fps,len:anim.len,tracks:anim.tracks},takes:takes.map(t=>({name:t.name,dur:t.dur,frames:t.frames}))}}
 async function loadProject(o){
  if(!o||o.app!=='puppet-studio')throw new Error('Not a Puppetwerx file');
- RIGFIX=o.rigFix||{};LIP.inb=!o.lip||o.lip.inb!==false;LIP.rules=(o.lip&&o.lip.rules)||[];
+ RIGFIX=o.rigFix||{};POSES.length=0;(o.poses||[]).forEach(p=>POSES.push(p));for(const k in HELD)delete HELD[k];LIP.inb=!o.lip||o.lip.inb!==false;LIP.rules=(o.lip&&o.lip.rules)||[];
  clearCustom();for(const c of(o.customBones||[])){const cc={id:c.id,name:c.name||'Bone',parent:c.parent||'torso',dangle:c.dangle!==false,pos:c.pos||{}};CB.push(cc);addRole(cc)}
  await Promise.all(ROLES.map(r=>{const p=P[r.id],src=o.parts[r.id];if(!src)return;p.visible=src.visible!==false;
   resetFrames(p);if(src.order&&src.order.length){for(const k of src.order)if(!p.frames[k])p.frames[k]=mk();p.order=src.order.slice();p.names=Object.assign({},p.names,src.names||{})}if(src.meta)p.meta=JSON.parse(JSON.stringify(src.meta));else if(p.role.vis)p.meta={};
@@ -1483,11 +1502,11 @@ function pickParent(pt){
 function cbRoot(id){let r=P[id]&&P[id].role;while(r&&r.custom)r=P[r.parent]&&P[r.parent].role;return r?r.id:'torso'}
 function cbDepth(id){let n=0,r=P[id].role;while(r&&r.custom){n++;r=P[r.parent]&&P[r.parent].role}return n}
 function invalidateBones(){if(typeof invalidateViewMeshes==='function')invalidateViewMeshes();meshDirty=true}
-function addBoneAt(pt){if(!rigged)autoRig(true);const parent=pickParent(pt);const pp=P[parent].pivot||{x:pt.x,y:pt.y+60};let dx=pt.x-pp.x,dy=pt.y-pp.y,L=Math.hypot(dx,dy);if(L<4){dx=0;dy=-1;L=1}
- const tail={x:clamp(pt.x+dx/L*70,0,DOC),y:clamp(pt.y+dy/L*70,0,DOC)};let n=1;while(CB.some(c=>c.name==='Bone '+n))n++;
- const c={id:'cb'+Date.now().toString(36),name:'Bone '+n,parent,dangle:true,pos:{}};c.pos[cbKey()]={h:{x:pt.x,y:pt.y},t:tail};CB.push(c);addRole(c);applyCustomBones();invalidateBones();
+function addBoneAt(pt,tailPt){if(!rigged)autoRig(true);const parent=pickParent(pt);const pp=P[parent].pivot||{x:pt.x,y:pt.y+60};let dx=pt.x-pp.x,dy=pt.y-pp.y,L=Math.hypot(dx,dy);if(L<4){dx=0;dy=-1;L=1}
+ const tail=tailPt?{x:tailPt.x,y:tailPt.y}:{x:clamp(pt.x+dx/L*70,0,DOC),y:clamp(pt.y+dy/L*70,0,DOC)};const fin=/^hand|^armLL|^armRL/.test(parent)||(P[parent]&&P[parent].role.custom&&/^hand|^armLL|^armRL/.test(cbRoot(parent))),pre=fin?'Finger ':'Bone ';let n=1;while(CB.some(c=>c.name===pre+n))n++;
+ const c={id:'cb'+Date.now().toString(36)+(Math.random()*1e4|0),name:pre+n,parent,dangle:!(/^hand|^armLL|^armRL/.test(parent)||P[parent].role.custom||!!tailPt),pos:{}};c.pos[cbKey()]={h:{x:pt.x,y:pt.y},t:tail};CB.push(c);addRole(c);applyCustomBones();invalidateBones();
  renderRigList();renderCBList();renderLayers();scheduleSave();toast(c.name+' added, following '+P[parent].role.name+'. Drag its round end to aim it.')}
-function deleteBone(id){const c=CB.find(x=>x.id===id);if(!c)return;for(const a of(c.adopt||[]))if(P[a])P[a].role.parent=c.parent;for(const o of CB)if(o.parent===id)o.parent=c.parent;CB.splice(CB.indexOf(c),1);removeRole(id);delete anim.tracks[id];applyCustomBones();invalidateBones();renderRigList();renderCBList();renderLayers();scheduleSave();toast(c.name+' deleted')}
+function deleteBone(id,quiet){const c=CB.find(x=>x.id===id);if(!c)return;for(const a of(c.adopt||[]))if(P[a])P[a].role.parent=c.parent;for(const o of CB)if(o.parent===id)o.parent=c.parent;CB.splice(CB.indexOf(c),1);removeRole(id);delete anim.tracks[id];applyCustomBones();invalidateBones();renderRigList();renderCBList();renderLayers();scheduleSave();if(!quiet)toast(c.name+' deleted')}
 async function renameBone(id){const c=CB.find(x=>x.id===id);if(!c)return;const n=await askName('Rename bone',c.name);if(!n)return;c.name=n;applyCustomBones();renderCBList();renderRigList();renderLayers();scheduleSave()}
 function cbAt(pt,W){let best=null,bd=16/view.s;for(const c of CB){const p=P[c.id];if(!p||!p.pivot)continue;let a=p.pivot,b=p.tip;if(W){a=W[c.id].transformPoint(new DOMPoint(a.x,a.y));b=W[c.id].transformPoint(new DOMPoint(b.x,b.y))}const d=segDist(pt,a,b);if(d<bd){bd=d;best=c.id}}return best}
 function drawCustomBones(c,lw){for(const b of CB){const p=P[b.id];if(!p||!p.pivot||!p.tip)continue;const par=P[b.parent]&&P[b.parent].pivot;
@@ -1500,7 +1519,7 @@ function renderCBList(){const el=$('#cb-list');if(!el)return;el.innerHTML=CB.len
  <label class="chk"><input type="checkbox" data-cbd="${c.id}" ${c.dangle?'checked':''}> Swing</label><button class="ib" data-cbr="${c.id}">Rename</button><button class="ib" data-cbx="${c.id}">Delete</button></div>`).join(''):'<p class="note">No extra bones yet.</p>'}
 /* context menu */
 function showCtx(cx,cy,pt){const ctx=$('#ctx');const hit=S.mode==='rig'?cbAt(pt):null;const seg=!hit?boneSegAt(pt):null;const items=[];if(seg)items.push({l:'Add a joint here (split “'+P[seg.id].role.name+'”)',r:()=>splitBoneAt(pt,seg)});items.push({l:seg?'Add a branching bone here':'Add bone here',r:()=>addBoneAt(pt)});
- if(hit){const c=CB.find(x=>x.id===hit);items.push('-',{l:'Rename “'+c.name+'”…',r:()=>renameBone(hit)},{l:'Swing in Perform',c:c.dangle,r:()=>{c.dangle=!c.dangle;renderCBList();scheduleSave()}},{l:'Delete “'+c.name+'”',r:()=>deleteBone(hit)})}
+ if(hit){const c=CB.find(x=>x.id===hit);items.push('-',{l:'Mirror to the other side',r:()=>mirrorRig(cbSide(c),[hit,...CB.filter(o=>descendants(hit).includes(o.id)).map(o=>o.id)])},{l:'Rename “'+c.name+'”…',r:()=>renameBone(hit)},{l:'Swing in Perform',c:c.dangle,r:()=>{c.dangle=!c.dangle;renderCBList();scheduleSave()}},{l:'Delete “'+c.name+'”',r:()=>deleteBone(hit)})}
  ctx.innerHTML=items.map((it,i)=>it==='-'?'<div class="msep"></div>':`<button class="mi" data-ci="${i}"><span><span class="ck">${it.c?'✓':''}</span>${esc(it.l)}</span></button>`).join('');
  ctx.hidden=false;const w=ctx.offsetWidth,h=ctx.offsetHeight;ctx.style.left=Math.min(cx,innerWidth-w-8)+'px';ctx.style.top=Math.min(cy,innerHeight-h-8)+'px';
  ctx.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-ci]');if(!b)return;ctx.hidden=true;items[+b.dataset.ci].r()}}
@@ -1510,11 +1529,11 @@ let lpT=null,lpPos=null;
 function startLongPress(e){clearTimeout(lpT);if(e.pointerType==='mouse')return;lpPos={x:e.clientX,y:e.clientY};const pt=toDoc(e);lpT=setTimeout(()=>{gest=null;showCtx(lpPos.x,lpPos.y,pt)},550)}
 function moveLongPress(e){if(lpT&&lpPos&&Math.hypot(e.clientX-lpPos.x,e.clientY-lpPos.y)>9){clearTimeout(lpT);lpT=null}}
 function endLongPress(){clearTimeout(lpT);lpT=null}
-let placeBone=false;
+let placeBone=false,boneDraft=null;
 /* drawn-layer influence of extra bones */
 function cbInfluence(id,x,y,w,soft){const mine=CB.filter(c=>P[c.id]&&P[c.id].pivot&&P[c.id].tip&&cbRoot(c.id)===id).sort((a,b)=>cbDepth(a.id)-cbDepth(b.id));
  for(const c of mine){const q=P[c.id];const L=dist(q.pivot,q.tip)||1,ax=(q.tip.x-q.pivot.x)/L,ay=(q.tip.y-q.pivot.y)/L;const s=(x-q.pivot.x)*ax+(y-q.pivot.y)*ay;
-  const r=clamp(L*lerp(.12,.5,soft),5,50),R=Math.max(26,L*.55);const dr=s>0?Math.abs((x-q.pivot.x)*ay-(y-q.pivot.y)*ax):Math.hypot(x-q.pivot.x,y-q.pivot.y);
+  const r=clamp(L*lerp(.12,.5,soft),3,50),R=clamp(L*.6,9,80);const dr=s>0?Math.abs((x-q.pivot.x)*ay-(y-q.pivot.y)*ax):Math.hypot(x-q.pivot.x,y-q.pivot.y);
   const t=ss(-r,r,s)*(1-ss(R,R*2,dr));if(t<=0)continue;for(const[b,v]of w)w.set(b,v*(1-t));w.set(c.id,(w.get(c.id)||0)+t)}}
 /* swinging extra bones in Perform */
 function dangleBones(pose,dt){if(!CB.length)return;const W1=worldM(pose);
@@ -1652,6 +1671,67 @@ function splitBoneAt(pt,seg){const par=seg.id,p=P[par],a=p.pivot,b=seg.end;const
  for(const o of CB)if(o.parent===par)o.parent=c.id;CB.push(c);addRole(c);applyCustomBones();rigged=false;autoRig(true);invalidateBones();renderRigList();renderCBList();renderLayers();scheduleSave();
  toast('New joint added in '+p.role.name+'. Everything past it now bends there. Pose it in Animate.')}
 
+/* ---------- bone guide while drawing ---------- */
+const TPL={headTop:[400,110],neck:[400,315],hips:[400,545],shL:[318,372],elL:[288,465],wrL:[270,560],tipL:[262,612],shR:[482,372],elR:[512,465],wrR:[530,560],tipR:[538,612],hipL:[368,540],knL:[362,652],anL:[360,748],toeL:[340,775],hipR:[432,540],knR:[438,652],anR:[440,748],toeR:[460,775]};
+const TPLSEG={head:[['neck','headTop']],torso:[['hips','neck']],armLU:[['shL','elL']],armLL:[['elL','wrL']],handL:[['wrL','tipL']],armRU:[['shR','elR']],armRL:[['elR','wrR']],handR:[['wrR','tipR']],legLU:[['hipL','knL']],legLL:[['knL','anL'],['anL','toeL']],legRU:[['hipR','knR']],legRL:[['knR','anR'],['anR','toeR']]};
+function drawBoneGuide(c){const lw=1/view.s,act=S.active;c.save();c.globalAlpha=.7;c.lineCap='round';
+ const seg=(a,b,on)=>{c.strokeStyle=on?'#ff5a36':'rgba(20,163,149,.75)';c.lineWidth=(on?4:2.2)*lw;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()};
+ const dot=(p,on)=>{c.fillStyle='#fff';c.strokeStyle=on?'#ff5a36':'rgba(20,163,149,.85)';c.lineWidth=2*lw;c.beginPath();c.arc(p.x,p.y,(on?6:4.5)*lw,0,TAU);c.fill();c.stroke()};
+ const hasRig=rigged&&P.torso.pivot&&ROLES.some(r=>r.kind==='bone'&&P[r.id].pivot);
+ if(hasRig){for(const r of ROLES){if(r.internal)continue;const p=P[r.id];if(!p.pivot||(r.kind!=='bone'&&r.kind!=='root'))continue;const on=r.id===act;let e=r.custom?p.tip:boneEnd(p);if(r.id==='torso'){const a=P.legLU&&P.legLU.pivot,b=P.legRU&&P.legRU.pivot;if(a&&b){e={x:(a.x+b.x)/2,y:(a.y+b.y)/2};seg(e,a,false);seg(e,b,false)}}if(e)seg(p.pivot,e,on)}
+  for(const r of ROLES){if(r.internal)continue;const p=P[r.id];if(!p.pivot||!rigShown(r.id))continue;const on=r.id===act;if(r.kind==='feature'||r.kind==='hair'){c.strokeStyle=r.id==='mouth'?FACECOL.mouth:FACECOL.eyes;c.lineWidth=2*lw;const s=(on?6:4)*lw;c.strokeRect(p.pivot.x-s,p.pivot.y-s,s*2,s*2)}else dot(p.pivot,on)}}
+ else{const T=k=>({x:TPL[k][0],y:TPL[k][1]});c.setLineDash([6*lw,5*lw]);c.strokeStyle='rgba(20,163,149,.55)';c.lineWidth=1.6*lw;c.beginPath();c.arc(400,222,112,0,TAU);c.stroke();c.setLineDash([]);
+  for(const id in TPLSEG)for(const[a,b]of TPLSEG[id])seg(T(a),T(b),id===act);seg(T('neck'),T('shL'),false);seg(T('neck'),T('shR'),false);seg(T('hips'),T('hipL'),false);seg(T('hips'),T('hipR'),false);
+  for(const k in TPL)dot(T(k),(TPLSEG[act]||[]).some(s=>s.includes(k)));
+  const on=TPLSEG[act];if(on){const m=T(on[0][0]),n=T(on[0][1]);c.globalAlpha=1;c.font=(13*lw)+'px Outfit,sans-serif';c.fillStyle='#ff5a36';c.fillText('Draw '+P[act].role.name.toLowerCase()+' here',Math.max(m.x,n.x)+12*lw,(m.y+n.y)/2)}}
+ c.restore()}
+/* ---------- sway from the feet ---------- */
+function legLength(){const k=limbReady('legL')?'legL':limbReady('legR')?'legR':null;if(!k)return 0;const L=LIMBS[k];return dist(P[L.u].pivot,restEff(k))}
+/* ---------- pose library ---------- */
+const POSES=[];const HELD={};
+const SCOPES=[['body','Whole body'],['handL','Left hand'],['handR','Right hand'],['sel','Selected part and what hangs off it']];
+function descendants(id){const out=[id];let grew=true;while(grew){grew=false;for(const r of ROLES){if(!out.includes(r.id)&&out.includes(r.parent)){out.push(r.id);grew=true}}}return out}
+function scopeIds(scope){
+ if(scope==='body')return ROLES.filter(r=>!r.internal&&r.id!=='eyesClosed'&&(r.kind==='bone'||r.kind==='root'||r.custom)).map(r=>r.id);
+ if(scope==='handL'||scope==='handR'){const fore=scope==='handL'?'armLL':'armRL';const base=P[scope]&&P[scope].ink?scope:fore;const ids=descendants(base).filter(id=>P[id]&&(P[id].role.custom||id===scope));
+  if(base===fore){const ax=P[fore].pivot,tip=restEff(scope==='handL'?'armL':'armR');return ids.filter(id=>{const q=P[id];return q.role.custom&&q.pivot&&ax&&tip&&dist(q.pivot,ax)>dist(tip,ax)*.55})}return ids}
+ return descendants(anim.sel&&P[anim.sel]?anim.sel:'torso').filter(id=>P[id]&&!P[id].role.internal)}
+function currentValues(ids){const out={};for(const id of ids){let rot=0,sym=null;
+  if(S.mode==='perform'&&lastPose){rot=lastPose.rot[id]||0;sym=lastPose.fr&&lastPose.fr[id]||null}else{const v=evalTrack(id,anim.f);if(v){rot=v.rot;sym=v.sym||null}}
+  out[id]={rot,sym:sym&&P[id]&&P[id].order.length>1?sym:null}}return out}
+async function savePose(){const v=await dialog({title:'Save pose',body:`<label class="fld" for="pn">Name</label><input id="pn" class="txt" type="text" maxlength="40" value="${esc('Pose '+(POSES.length+1))}">
+ <label class="fld" for="ps" style="margin-top:10px">What it includes</label><select id="ps" class="txt">${SCOPES.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('')}</select>
+ <p class="note">Hand poses keep the finger bones and the hand drawing you are showing. Pose the puppet first, in Animate or Perform.</p>`,buttons:[{label:'Cancel',value:null},{label:'Save pose',primary:true,value:'ok'}],
+ onOpen:b=>{const s=b.querySelector('#ps');const sel=anim.sel||'';if(/^hand|^armLL|^armRL/.test(sel)||(P[sel]&&P[sel].role.custom))s.value=/L/.test(cbRoot(sel)||sel)?'handL':'handR'}});
+ if(v!=='ok')return;const name=($('#pn').value||'Pose').trim(),scope=$('#ps').value;const ids=scopeIds(scope);if(!ids.length){toast(scope.startsWith('hand')?'That hand has no finger bones or hand drawings to save yet.':'Nothing to save in that pose.');return}
+ POSES.push({id:'p'+Date.now().toString(36),name,scope,bones:currentValues(ids)});renderPoseLists();scheduleSave();toast('Saved “'+name+'”')}
+function applyPose(i){const ps=POSES[i];if(!ps)return;
+ if(S.mode==='perform'){HELD[ps.scope]={ps,t0:performance.now()};renderPoseLists();toast('Holding “'+ps.name+'”');return}
+ if(S.mode!=='animate')setMode('animate');for(const id in ps.bones){if(!P[id])continue;const b=ps.bones[id];const vals={rot:b.rot};if(b.sym&&P[id].frames[b.sym])vals.sym={k:b.sym,mode:'single'};setKey(id,vals)}
+ renderAnimPanel();toast('“'+ps.name+'” keyed on frame '+(Math.round(anim.f)+1))}
+function applyHeld(pose,now){for(const sc in HELD){const h=HELD[sc];const b=clamp((now-h.t0)/160,0,1);for(const id in h.ps.bones){if(!P[id])continue;const v=h.ps.bones[id];
+  if(sc==='body'&&Object.values(LIMBS).some(L=>L.u===id||L.l===id)){const k=Object.keys(LIMBS).find(kk=>LIMBS[kk].u===id||LIMBS[kk].l===id);if(LT[k]&&LT[k].drag)continue}
+  pose.rot[id]=(pose.rot[id]||0)*(1-b)+v.rot*b;if(v.sym&&P[id].frames[v.sym]&&b>.5)pose.fr[id]=v.sym}}}
+function renderPoseLists(){const html=POSES.length?POSES.map((p,i)=>`<button class="posechip${Object.values(HELD).some(h=>h.ps===p)?' on':''}" data-pose="${i}" title="${esc((SCOPES.find(s=>s[0]===p.scope)||SCOPES[0])[1])}">${i<9?`<kbd>⇧${i+1}</kbd>`:''}${esc(p.name)}<small>${esc((SCOPES.find(s=>s[0]===p.scope)||SCOPES[0])[1].replace(' and what hangs off it',''))}</small></button>`).join(''):'<p class="note">No poses yet. Pose the puppet, then Save pose.</p>';
+ document.querySelectorAll('.poselist').forEach(el=>el.innerHTML=html)}
+function poseMenu(i,cx,cy){const p=POSES[i];showMenuAt(cx,cy,[{h:p.name},{l:'Use this pose',r:()=>applyPose(i)},{l:'Update it from the current pose',r:()=>{p.bones=currentValues(Object.keys(p.bones).length?Object.keys(p.bones):scopeIds(p.scope));scheduleSave();toast('“'+p.name+'” updated')}},
+ {l:'Rename…',r:async()=>{const n=await askName('Rename pose',p.name);if(n){p.name=n;renderPoseLists();scheduleSave()}}},'-',{l:'Delete',r:()=>{POSES.splice(i,1);for(const k in HELD)if(HELD[k].ps===p)delete HELD[k];renderPoseLists();scheduleSave()}}])}
+/* ---------- mirror the rig to the other side ---------- */
+const SIDE_L=new Set(['armLU','armLL','handL','legLU','legLL']);
+function rigCenter(){if(PUP.photo&&PUP.joints)return(PUP.joints.neck.x+PUP.joints.pelvis.x)/2;return P.torso.pivot?P.torso.pivot.x:DOC/2}
+function cbSide(c){const root=cbRoot(c.id);if(SIDE_L.has(root))return'L';if(MIRROR[root])return'R';const q=cbPos(c);return q.h.x<rigCenter()?'L':'R'}
+function swapName(n){const m=n.replace(/\bLeft\b/g,'\u0000').replace(/\bRight\b/g,'Left').replace(/\u0000/g,'Right').replace(/\bleft\b/g,'\u0001').replace(/\bright\b/g,'left').replace(/\u0001/g,'right');return m===n?n+' (other side)':m}
+function mirrorRig(from,only){undoPoint('rig');const cx=rigCenter(),mx=p=>({x:2*cx-p.x,y:p.y});
+ if(!only){if(PUP.photo&&PUP.joints&&!(VIEWS[vSel]&&VIEWS[vSel].mirror)){for(const[a,b]of[['shoulderL','shoulderR'],['elbowL','elbowR'],['handL','handR'],['hipL','hipR'],['kneeL','kneeR'],['footL','footR']]){const s=from==='L'?a:b,t=from==='L'?b:a;PUP.joints[t]=mx(PUP.joints[s])}applyPhotoRig()}
+  else for(const id of Object.keys(RIGFIX)){if(MIRROR[id]&&(from==='L')===SIDE_L.has(id))RIGFIX[MIRROR[id]]=mx(RIGFIX[id])}}
+ const src=CB.filter(c=>!c.mirrorOf&&(only?only.includes(c.id):cbSide(c)===from)).sort((a,b)=>cbDepth(a.id)-cbDepth(b.id));
+ for(const old of CB.filter(c=>c.mirrorOf&&src.some(s=>s.id===c.mirrorOf)).slice())deleteBone(old.id,true);
+ const map={};src.forEach((c,i)=>map[c.id]='cb'+Date.now().toString(36)+i);
+ for(const c of src){const nc={id:map[c.id],name:swapName(c.name),parent:map[c.parent]||MIRROR[c.parent]||c.parent,dangle:c.dangle,split:!!c.split,adopt:(c.adopt||[]).map(a=>MIRROR[a]||a),mirrorOf:c.id,pos:{}};
+  for(const k in c.pos)nc.pos[k]={h:mx(c.pos[k].h),t:mx(c.pos[k].t)};CB.push(nc);addRole(nc)}
+ applyCustomBones();rigged=false;autoRig(true);invalidateBones();renderRigList();renderCBList();renderLayers();scheduleSave();
+ toast(only?'Bone mirrored to the other side':'Copied the '+(from==='L'?'left':'right')+' side to the '+(from==='L'?'right':'left')+(src.length?', including '+src.length+' extra bone'+(src.length>1?'s':''):''))}
+
 /* ---------- view & render ---------- */
 function fit(){const w=wrap.clientWidth,h=wrap.clientHeight;view.s=Math.min(w,h)/DOC*.94;view.x=(w-DOC*view.s)/2;view.y=(h-DOC*view.s)/2}
 function zoomAt(f,cx,cy){const ns=clamp(view.s*f,.15,8);view.x=cx-(cx-view.x)*ns/view.s;view.y=cy-(cy-view.y)*ns/view.s;view.s=ns}
@@ -1682,12 +1762,14 @@ function frame(now){
    ctx.globalAlpha=S.dim&&!act?.32:1;ctx.drawImage(act?layerCanvas(p):r.vis?p.frames.rest:p.frames.main,0,0);
    if(act&&st&&(st.type==='brush'||st.type==='shape')){ctx.globalAlpha=st.type==='brush'&&BR[S.brush].op?BR[S.brush].op*S.opacity:S.opacity;ctx.drawImage(sc,0,0)}}
   ctx.globalAlpha=1;
+  if(S.boneGuide)drawBoneGuide(ctx);
   if(S.mirror){ctx.strokeStyle='rgba(20,163,149,.6)';ctx.lineWidth=1.5/view.s;ctx.setLineDash([8/view.s,6/view.s]);ctx.beginPath();ctx.moveTo(DOC/2,0);ctx.lineTo(DOC/2,DOC);ctx.stroke();ctx.setLineDash([])}
   if(hover&&(S.tool==='brush'||S.tool==='eraser'||S.tool==='smudge')){ctx.strokeStyle='rgba(120,120,120,.8)';ctx.lineWidth=1/view.s;ctx.beginPath();ctx.arc(hover.x,hover.y,Math.max(1,S.size/2),0,TAU);ctx.stroke()}
  }else if(S.mode==='rig'){
   {const fi=frontIndex();if(PUP.photo&&fi>=0&&fi!==vSel&&$('#rig-ghost').checked&&!VIEWS[vSel].mirror){const fd=vData(fi);ctx.setTransform(V);ctx.globalAlpha=.25;ctx.drawImage(fd.img,0,0,DOC,DOC);ctx.globalAlpha=1}}
   renderPuppet(ctx,V,REST,stage.width,stage.height);ctx.setTransform(V.multiply(mirrorM()));
   if(S.bones)drawBones(ctx);
+  if(boneDraft){const lw=1/view.s;ctx.strokeStyle='#7c5cff';ctx.lineWidth=3*lw;ctx.setLineDash([6*lw,4*lw]);ctx.beginPath();ctx.moveTo(boneDraft.h.x,boneDraft.h.y);ctx.lineTo(boneDraft.t.x,boneDraft.t.y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#7c5cff';ctx.beginPath();ctx.arc(boneDraft.h.x,boneDraft.h.y,6*lw,0,TAU);ctx.fill()}
  }else if(S.mode==='animate'){
   if(anim.playing){anim.f+=dt*anim.fps;if(anim.f>=anim.len){if(anim.loop){anim.f=0;restartSound()}else{anim.f=anim.len-1;playAnim(false)}}}
   if(anim.onion&&!anim.playing){ctx.globalAlpha=.2;for(const of of[-3,3]){const g=anim.f+of;if(g>=0&&g<anim.len)renderPuppet(ctx,V,animPose(g),stage.width,stage.height)}ctx.globalAlpha=1}
@@ -1752,7 +1834,7 @@ stage.addEventListener('pointerdown',e=>{
  if(S.mode==='animate'){animDown(mirrorPt(pt),e);return}
  if(S.mode==='draw')toolDown(pt,e);
  else if(S.mode==='rig'){let best=null,bd=22/view.s;
-  if(placeBone){placeBone=false;$('#cb-add').classList.remove('pri');addBoneAt(pt);return}
+  if(placeBone){boneDraft={h:pt,t:pt,pid:e.pointerId};return}
   if(!(PUP.photo&&VIEWS[vSel]&&VIEWS[vSel].mirror)){let cbb=null,cbd=18/view.s;for(const c of CB){const q=P[c.id];if(!q||!q.pivot)continue;for(const[end,pp]of[['t',q.tip],['h',q.pivot]]){const d=dist(pt,pp);if(d<cbd){cbd=d;cbb={cb:c.id,end}}}}if(cbb){undoPoint('rig');rigDrag={...cbb,pid:e.pointerId};return}}
   if(PUP.photo&&VIEWS[vSel]&&VIEWS[vSel].mirror){toast('This view is a mirror. Edit '+VIEWS[VIEWS[vSel].src].name+' instead.');return}
   if(PUP.photo&&PUP.face){let fb=null,fd=16/view.s;for(const[n]of FACEPTS){const d=dist(pt,facePt(n));if(d<fd){fd=d;fb=n}}if(fb){undoPoint('rig');rigDrag={fp:fb,pid:e.pointerId};return}}
@@ -1777,6 +1859,7 @@ stage.addEventListener('pointermove',e=>{
  if(S.mode==='photo'){if(PH.stroke&&PH.stroke.pid===e.pointerId){if(PH.tool==='lasso'){const l=PH.lasso[PH.lasso.length-1];if(dist(l,pt)>2)PH.lasso.push(pt)}else if(PH.stroke.last){photoBrush(PH.stroke.last,pt);PH.stroke.last=pt}}return}
  if(S.mode==='animate'){animMove(mirrorPt(pt),e);return}
  if(S.mode==='draw'){if(st){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ce of(evs.length?evs:[e]))toolMove(toDoc(ce),ce)}}
+ else if(S.mode==='rig'&&boneDraft&&boneDraft.pid===e.pointerId){boneDraft.t=pt;showTip('Drag to the end of the bone',e.clientX,e.clientY,'#7c5cff')}
  else if(S.mode==='rig'){if(rigDrag&&rigDrag.pid===e.pointerId){const q={x:clamp(pt.x,0,DOC),y:clamp(pt.y,0,DOC)};if(rigDrag.cb){const c=CB.find(x=>x.id===rigDrag.cb);if(c){const ps=cbPos(c);ps[rigDrag.end]=q;applyCustomBones()}}else if(rigDrag.fp)setFacePt(rigDrag.fp,q);else if(rigDrag.j){PUP.joints[rigDrag.j]=q;applyPhotoRig()}else P[rigDrag.id].pivot=q}}
  else{let used=false;for(const k in LT){const T=LT[k];if(T.drag&&T.drag.pid===e.pointerId){const mp=mirrorPt(pt);T.x=mp.x+T.drag.ox;T.y=mp.y+T.drag.oy;used=true}}
   if(!used&&(e.pointerType==='mouse'||e.pointerType==='pen'||pp)){F.look=pt;F.lookAt=performance.now()}}
@@ -1785,6 +1868,7 @@ const endPtr=e=>{ptrs.delete(e.pointerId);
  if(gest){if(ptrs.size<2&&!gest.pan)gest=null;else if(gest.pan&&!ptrs.size)gest=null;return}
  if(S.mode==='photo'){if(PH.stroke&&PH.stroke.pid===e.pointerId){if(PH.tool==='lasso'){if(PH.lasso.length>8){PH.lassoDone=true;toast('Loop drawn. Tap Auto cut out.')}else PH.lasso=[]}PH.stroke=null}return}
  if(S.mode==='draw')toolUp();
+ else if(S.mode==='rig'&&boneDraft){const bd=boneDraft;boneDraft=null;hideTip();if(dist(bd.h,bd.t)>8)addBoneAt(bd.h,bd.t);else addBoneAt(bd.h)}
  else if(S.mode==='rig'){endLongPress();hideTip();if(rigDrag){if(rigDrag.cb)invalidateBones();if(rigDrag.fp)buildFace();if(rigDrag.id&&P[rigDrag.id]&&P[rigDrag.id].pivot){RIGFIX[rigDrag.id]={...P[rigDrag.id].pivot};rigged=false;autoRig(true);invalidateBones();toast((PIVNAME[rigDrag.id]||P[rigDrag.id].role.name)+' moved. The rig now pivots from there.')}else if(rigDrag.j){toast(JLABEL[rigDrag.j]+' moved. The rig is updated.')}rigDrag=null;meshDirty=true;scheduleSave();renderRigList()}}
  else if(S.mode==='animate'){animUp(e);hideTip()}
  else for(const k in LT)if(LT[k].drag&&LT[k].drag.pid===e.pointerId)LT[k].drag=null;
@@ -1830,8 +1914,8 @@ $('#opac').addEventListener('input',e=>{S.opacity=e.target.value/100;$('#opaco')
 $('#smooth').addEventListener('input',e=>{S.smooth=e.target.value/100;$('#smootho').textContent=e.target.value+'%'});
 $('#tol').addEventListener('input',e=>{S.tol=+e.target.value;$('#tolo').textContent=e.target.value});
 const bind=(id,obj,key,fn)=>$(id).addEventListener('change',e=>{obj[key]=e.target.checked;fn&&fn()});
-bind('#o-pressure',S,'pressure');bind('#o-mirror',S,'mirror');bind('#o-pencil',S,'pencil');bind('#o-dim',S,'dim');bind('#o-fillshape',S,'fillShape');bind('#o-sample',S,'sample');bind('#o-onion',S,'onion');bind('#o-bones',S,'bones');
-bind('#b-blink',B,'blink');bind('#b-breathe',B,'breathe');bind('#b-hair',B,'hair');bind('#b-spring',B,'spring');bind('#b-handles',B,'handles');bind('#b-mirror',B,'camMirror');bind('#b-turn',B,'turn');bind('#b-tarms',B,'trackArms');bind('#b-plant',B,'plant');bind('#b-tlegs',B,'trackLegs');
+bind('#o-pressure',S,'pressure');bind('#o-mirror',S,'mirror');bind('#o-pencil',S,'pencil');bind('#o-dim',S,'dim');bind('#o-fillshape',S,'fillShape');bind('#o-sample',S,'sample');bind('#o-onion',S,'onion');bind('#o-guide',S,'boneGuide');bind('#o-bones',S,'bones');
+bind('#b-blink',B,'blink');bind('#b-breathe',B,'breathe');bind('#b-hair',B,'hair');bind('#b-spring',B,'spring');bind('#b-handles',B,'handles');bind('#b-mirror',B,'camMirror');bind('#b-turn',B,'turn');bind('#b-tarms',B,'trackArms');bind('#b-plant',B,'plant');bind('#b-sway',B,'sway');bind('#b-tlegs',B,'trackLegs');
 document.addEventListener('click',e=>{if(e.target.closest('[data-mouthwin]'))openMouthWin()});
 $('#mw-close').onclick=()=>{$('#mouthwin').hidden=true;mwHold=false};
 {const head=$('#mw-head'),win=$('#mouthwin');let dg=null;head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=win.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};head.setPointerCapture(e.pointerId)});
@@ -1846,7 +1930,12 @@ $('#mw-addrule').onclick=()=>{const o=P.mouth.order;LIP.rules.push({a:'rest',b:s
 $('#mw-suggest').onclick=suggestRules;
 $('#mw-rules').addEventListener('change',e=>{const s=e.target.closest('[data-rf]');if(!s)return;const r=LIP.rules[+s.closest('.rule').dataset.ri];r[s.dataset.rf]=s.value;scheduleSave()});
 $('#mw-rules').addEventListener('click',e=>{const x=e.target.closest('[data-rx]');if(x){LIP.rules.splice(+x.dataset.rx,1);renderMouthWin();scheduleSave()}});
-$('#cb-add').onclick=()=>{placeBone=!placeBone;$('#cb-add').classList.toggle('pri',placeBone);if(placeBone){if(S.mode!=='rig')setMode('rig');toast('Tap where the new bone should start.')}};
+$('#cb-add').onclick=()=>{placeBone=!placeBone;$('#cb-add').classList.toggle('pri',placeBone);$('#cb-add').textContent=placeBone?'Done adding bones':'+ Add bones (press and drag)';if(placeBone){if(S.mode!=='rig')setMode('rig');toast('Press where a bone starts and drag to where it ends. For fingers, go from the knuckle to the fingertip. Repeat for each one.')}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-savepose]'))savePose();const pc=e.target.closest('[data-pose]');if(pc&&!pc._lp)applyPose(+pc.dataset.pose)});
+document.addEventListener('contextmenu',e=>{const pc=e.target.closest('[data-pose]');if(pc){e.preventDefault();poseMenu(+pc.dataset.pose,e.clientX,e.clientY)}});
+{let t=null;document.addEventListener('pointerdown',e=>{const pc=e.target.closest('[data-pose]');if(!pc||e.pointerType==='mouse')return;pc._lp=false;t=setTimeout(()=>{pc._lp=true;poseMenu(+pc.dataset.pose,e.clientX,e.clientY);setTimeout(()=>pc._lp=false,600)},550)});document.addEventListener('pointerup',()=>clearTimeout(t))}
+$('#pose-release').onclick=()=>{for(const k in HELD)delete HELD[k];renderPoseLists();toast('Poses released')};
+$('#mir-lr').onclick=()=>mirrorRig('L');$('#mir-rl').onclick=()=>mirrorRig('R');
 $('#cb-list').addEventListener('click',e=>{const r=e.target.closest('[data-cbr]');if(r){renameBone(r.dataset.cbr);return}const x=e.target.closest('[data-cbx]');if(x)deleteBone(x.dataset.cbx)});
 $('#cb-list').addEventListener('change',e=>{const d=e.target.closest('[data-cbd]');if(d){const c=CB.find(q=>q.id===d.dataset.cbd);if(c){c.dangle=d.checked;scheduleSave()}}});
 
@@ -1898,7 +1987,7 @@ function setMode(m){if(rec)toggleRec();if(play)stopPlay();F.view=null;F.vfrom=nu
  if(m!=='draw')abortStroke();
  if(m!=='animate'&&anim.playing)playAnim(false);
  if(m==='rig'||m==='perform'||m==='animate'){if(!autoRig(true)&&m!=='rig')toast('Draw at least a torso first.');for(const k in LT)LT[k].on=false}
- if(m==='animate')renderAnimPanel();if(m==='rig'||m==='photo'){renderFaceBox();renderViews();renderCBList()}if(m==='animate'||m==='perform'||m==='photo')requestAnimationFrame(()=>requestAnimationFrame(fit));
+ renderPoseLists();if(m==='animate')renderAnimPanel();if(m==='rig'||m==='photo'){renderFaceBox();renderViews();renderCBList()}if(m==='animate'||m==='perform'||m==='photo')requestAnimationFrame(()=>requestAnimationFrame(fit));
  renderRigList();updateHud();requestAnimationFrame(()=>{lastW_=0;sizeStage()})}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
 $('#autorig').onclick=()=>{rigged=false;autoRig(false);invalidateBones()};
@@ -1990,14 +2079,16 @@ document.addEventListener('keydown',e=>{
   if(e.key==='[')setSize(Math.max(1,S.size-(S.size>20?5:1)));if(e.key===']')setSize(Math.min(160,S.size+(S.size>=20?5:1)))}
  if(S.mode==='animate'){const kk=e.key;if(kk===','){setFrame(Math.round(anim.f)-1);return}if(kk==='.'){setFrame(Math.round(anim.f)+1);return}if(kk==='Enter'||kk===' '){e.preventDefault();playAnim(!anim.playing);return}if(kk==='Home'){setFrame(0);return}
   if(kk==='k'||kk==='K'||kk==='F6'){e.preventDefault();if(e.shiftKey){delKey(anim.sel,Math.round(anim.f));renderAnimPanel()}else addKeyNow();return}if(kk==='Delete'||kk==='Backspace'){if(delKey(anim.sel,Math.round(anim.f)))renderAnimPanel();return}}
+ if(S.mode==='perform'&&e.shiftKey&&/^Digit[1-9]$/.test(e.code)){applyPose(+e.code.slice(5)-1);return}
  if(S.mode==='perform'){const t=['wave','jump','nod','surprise','shrug','talk','turn','spin'][+e.key-1];if(t)fire(t);
   if(e.key.toLowerCase()==='r'){toggleRec()}if(e.key===' '){e.preventDefault();play?stopPlay():startPlay()}}
 });
 window.addEventListener('resize',()=>{});
 
 /* ---------- menu bar, dialogs and saved projects ---------- */
-const APP_VERSION='0.9.0';
+const APP_VERSION='0.10.0';
 const CHANGES=[
+ ['0.10.0',['Bone guide while drawing: a faint skeleton shows where each bone sits, with the part you are drawing highlighted (Draw options)','Body leans from the feet when you move sideways, with the feet staying planted (Behaviours)','Finger bones: press and drag from knuckle to fingertip, add as many as you like, and small bones only bend their own finger','Pose library: save whole body, hand or selected part poses, key them in Animate, hold them live in Perform with Shift+1 to 9','Mirror the rig: copy joint moves and extra bones from one side to the other']],
  ['0.9.0',['Feet stay planted in Perform while the body moves (Behaviours, Feet stay planted)','Body tracking loads a second way if the first fails, shows the skeleton it sees over the camera picture, and says whether it can see your arms','Right-click a bone in Rig and choose Add a joint here to split it in two','Mouth shapes window: see the live mouth shape, tweak each one, add new ones from presets, choose which sound shows each, and set in-betweens']],
  ['0.8.0',['Undo and redo now cover timeline keys and rig changes','Right-click the timeline (press and hold on iPad) to delete, copy, paste, tween or ease keys, insert or remove frames, or clear a row','A label shows which joint you are pointing at or dragging, and its row lights up in the Rig list','Handles are colour-coded: body joints, eyes and brows, mouth and jaw, extra bones','Joints you move in Rig stay moved and the rig updates from there; Update rig and Reset joints buttons']],
  ['0.7.0',['Webcam body tracking: your arms and legs move the puppet\'s, and leaning tilts its body (on your own site, not inside Claude)','Right-click the stage in Rig (press and hold on iPad) to add a bone anywhere','Extra bones bend the drawing or photo around them, can swing in Perform, and get their own rows in Animate']],
@@ -2045,7 +2136,7 @@ async function doOpen(){let list=[];try{list=await libList()}catch(e){}
    const d=e.target.closest('[data-del]');if(d){if(arm!==d.dataset.del){arm=d.dataset.del;d.textContent='Tap again';return}await idbDel(META+arm);await idbDel(PROJ+arm);if(proj.id===arm){proj.id=null;markDirty()}d.closest('.pcard').remove();toast('Deleted')}}}});
  if(!v)return;if(v==='file'){if(await confirmDiscard())$('#f-proj').click();return}
  if(v.startsWith('id:')){if(await confirmDiscard())openFromLibrary(v.slice(3))}}
-function resetPuppet(){clearCustom();RIGFIX={};LIP.rules=[];P.mouth.meta={};PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;anim.tracks={};anim.f=0;for(const r of ROLES)resetFrames(P[r.id]);
+function resetPuppet(){clearCustom();RIGFIX={};POSES.length=0;for(const k in HELD)delete HELD[k];LIP.rules=[];P.mouth.meta={};PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;anim.tracks={};anim.f=0;for(const r of ROLES)resetFrames(P[r.id]);
  for(const r of ROLES){updateInk(P[r.id]);touch(P[r.id]);P[r.id].pivot=null;P[r.id].visible=true}refreshVisInk();rigged=false;takes.length=0;selTake=-1;U.length=R.length=0;undoBtns()}
 function afterNew(name){proj.id=null;proj.name=name||'Untitled puppet';renderLayers();renderTakes();renderRigList();scheduleSave();proj.dirty=false;updateTitle()}
 async function newBlank(){if(!await confirmDiscard())return;resetPuppet();afterNew();setMode('draw');toast('Blank puppet ready. Start with the torso.')}
@@ -2073,7 +2164,7 @@ const MENUS=[
   {l:'Export frame as PNG',r:exportPNG},{l:'Export video',r:exportVideoMenu,d:()=>!takes.length&&!Object.keys(anim.tracks).length}]],
  ['Edit',()=>[
   {l:'Undo',k:MODK+'Z',r:()=>S.mode==='photo'?photoUndo():undo(),d:()=>S.mode!=='photo'&&!U.length},{l:'Redo',k:MODK+'Shift+Z',r:redo,d:()=>!R.length},'-',
-  {l:'Clear selected part',r:()=>{setMode('draw');$('#l-clear').click()}},{l:'Mirror limb to the other side',r:()=>{setMode('draw');$('#l-mirror').click()}},'-',
+  {l:'Clear selected part',r:()=>{setMode('draw');$('#l-clear').click()}},{l:'Mirror limb to the other side',r:()=>{setMode('draw');$('#l-mirror').click()}},{l:'Copy left side of the rig to right',r:()=>{setMode('rig');mirrorRig('L')}},{l:'Copy right side of the rig to left',r:()=>{setMode('rig');mirrorRig('R')}},'-',{l:'Save pose…',r:savePose},'-',
   {l:'New frame in selected symbol',r:()=>symFrame('add')},{l:'Duplicate frame in selected symbol',r:()=>symFrame('dup')},'-',
   {l:'Add key',k:'K',r:()=>{setMode('animate');addKeyNow()}},{l:'Delete key',k:'Del',r:()=>{if(delKey(anim.sel,Math.round(anim.f)))toast('Key deleted');renderAnimPanel()},d:()=>S.mode!=='animate'},{l:'Clear all keys…',r:clearKeys,d:()=>!Object.keys(anim.tracks).length}]],
  ['View',()=>[

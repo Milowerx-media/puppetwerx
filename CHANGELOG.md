@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 (2026-11-28)
+- Bone guide while drawing: a faint skeleton shows where each bone sits, and the part you are drawing is highlighted (Draw options, Show bones while drawing)
+- Body leans from the feet when you move sideways, with the feet staying planted (Behaviours)
+- Finger bones: in Rig, press + Add bones, then press and drag from knuckle to fingertip for each finger. Small bones only bend their own finger
+- Pose library: save whole body, hand or selected part poses. Tap one in Animate to key it, or hold it live in Perform (Shift+1 to 9)
+- Mirror the rig: copy joint moves and extra bones from one side to the other
+
 ## 0.9.0 (2026-11-28)
 - Feet stay planted in Perform while the body moves (Behaviours, Feet stay planted). Camera control of the legs is now off by default
 - Body tracking loads a second way if the first fails, draws the skeleton it sees over the camera picture, and says whether it can see your arms
