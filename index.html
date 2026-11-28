@@ -37,6 +37,35 @@ button{cursor:pointer}
 .ib.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
 .ib[disabled]{opacity:.45;pointer-events:none}
 .ib svg{width:18px;height:18px}
+.menubar{display:flex;gap:2px}
+.mwrap{position:relative}
+.mb{border:0;background:none;padding:8px 11px;border-radius:8px;font-weight:500;min-height:40px}
+.mb:hover,.mb[aria-expanded=true]{background:var(--bg)}
+.mdd{position:absolute;left:0;top:44px;min-width:270px;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.25);z-index:40;display:none}
+.mwrap.open>.mdd{display:block}
+.mi{display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;text-align:left;font-size:14px;min-height:38px}
+.mi:hover{background:var(--bg)}.mi[disabled]{opacity:.4;pointer-events:none}
+.mi .ck{display:inline-block;width:18px;color:var(--acc);font-weight:700}
+.msep{border-top:1px solid var(--line);margin:5px 4px}
+.mi>span:first-child{display:flex;align-items:baseline}
+@media(max-width:600px){.mdd{position:fixed;left:8px;right:8px;top:52px;min-width:0;max-height:75vh;overflow:auto}.mi kbd{display:none}}
+.projname{font-size:13px;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:60;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);color:var(--ink);border-radius:16px;padding:20px;width:min(420px,100%);max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mbox.wide{width:min(680px,100%)}
+.mbox h2{margin:0 0 12px;font-size:20px}.mbox h4{margin:12px 0 4px}.mbox ul{margin:0;padding-left:20px}
+.mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.fld{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.txt{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--raise)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pcard{border:1px solid var(--line);border-radius:12px;background:var(--raise);overflow:hidden;display:grid}
+.popen{border:0;background:none;padding:8px;display:grid;gap:3px;text-align:left}
+.popen img,.popen .noimg{width:100%;aspect-ratio:1;border-radius:8px;background:var(--paper);object-fit:contain}
+.popen b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.popen small{color:var(--muted);font-size:12px}
+.pdel{border:0;border-top:1px solid var(--line);background:none;padding:8px;font-size:13px;color:var(--muted)}
+.pdel:hover{color:#c0392b}
+.kt{width:100%;border-collapse:collapse;font-size:14px}.kt td{padding:6px 0;border-bottom:1px solid var(--line)}.kt td:last-child{text-align:right}
 .menu{position:relative}
 .menu .dd{position:absolute;right:0;top:46px;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:6px;display:none;min-width:220px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .menu.open .dd{display:block}
@@ -151,7 +180,9 @@ body[data-mode=animate] #atl{display:block}
 </head>
 <body data-mode="draw">
 <header class="top">
- <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#ff5a36"/><rect x="10" y="17" width="12" height="11" rx="4" fill="#14a395"/><path d="M16 3V0M9 5 7 2M23 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Puppetwerx</span><small class="ver" title="Puppetwerx version">v0.5.1</small></div>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#ff5a36"/><rect x="10" y="17" width="12" height="11" rx="4" fill="#14a395"/><path d="M16 3V0M9 5 7 2M23 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Puppetwerx</span><small class="ver" title="Puppetwerx version">v0.6.0</small></div>
+ <nav class="menubar" id="menubar" aria-label="Menus"></nav>
+ <span class="projname" id="projname"></span>
  <nav class="tabs" role="group" aria-label="Mode">
   <button data-mode="draw" aria-pressed="true">Draw</button>
   <button data-mode="photo" aria-pressed="false">Photo</button>
@@ -162,20 +193,6 @@ body[data-mode=animate] #atl{display:block}
  <div class="sp"></div>
  <button class="ib" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
  <button class="ib" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
- <div class="menu" id="filemenu">
-  <button class="ib" id="filebtn" aria-haspopup="true">Project</button>
-  <div class="dd">
-   <button data-act="new">New blank puppet</button>
-   <button data-act="starter">Load sample puppet</button>
-   <button data-act="photo">New puppet from a photo…</button>
-   <button data-act="bull">Open the bull puppet</button>
-   <hr>
-   <button data-act="save">Save project file (.json)</button>
-   <button data-act="open">Open project file…</button>
-   <hr>
-   <button data-act="png">Export current frame (.png)</button>
-  </div>
- </div>
 </header>
 
 <main>
@@ -386,6 +403,7 @@ body[data-mode=animate] #atl{display:block}
  </div>
  <canvas id="tlc"></canvas>
 </footer>
+<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle"></h2><div id="mbody"></div><div class="mbtns" id="mbtns"></div></div></div>
 <div id="toast" role="status"></div>
 <input type="file" id="f-proj" accept=".json,application/json" hidden>
 <input type="file" id="f-img" accept="image/*" hidden>
@@ -887,7 +905,7 @@ async function exportVideo(base,durMs,poseAt,audioBuf,btn){
 
 /* ---------- project save / load ---------- */
 function serialize(){const parts={};for(const r of ROLES){const p=P[r.id];const fr={};for(const k in p.frames)fr[k]=p.ink?p.frames[k].toDataURL('image/png'):null;parts[r.id]={frames:fr,visible:p.visible,order:p.order,names:p.names}}
- return{app:'puppet-studio',v:2,parts,flip,bg:S.bg,rigged,soft:S.soft,softness:S.softness,pup:PUP.photo&&PUP.img?{img:PUP.img.toDataURL('image/png'),joints:PUP.joints,face:PUP.face}:null,views:PUP.photo&&VIEWS.length?serializeViews():null,vSel,anim:{fps:anim.fps,len:anim.len,tracks:anim.tracks},takes:takes.map(t=>({name:t.name,dur:t.dur,frames:t.frames}))}}
+ return{app:'puppet-studio',v:3,meta:{id:proj.id,name:proj.name,dirty:proj.dirty},parts,flip,bg:S.bg,rigged,soft:S.soft,softness:S.softness,pup:PUP.photo&&PUP.img?{img:PUP.img.toDataURL('image/png'),joints:PUP.joints,face:PUP.face}:null,views:PUP.photo&&VIEWS.length?serializeViews():null,vSel,anim:{fps:anim.fps,len:anim.len,tracks:anim.tracks},takes:takes.map(t=>({name:t.name,dur:t.dur,frames:t.frames}))}}
 async function loadProject(o){
  if(!o||o.app!=='puppet-studio')throw new Error('Not a Puppetwerx file');
  await Promise.all(ROLES.map(r=>{const p=P[r.id],src=o.parts[r.id];if(!src)return;p.visible=src.visible!==false;
@@ -903,11 +921,12 @@ async function loadProject(o){
  takes.length=0;(o.takes||[]).forEach(t=>takes.push({...t,audio:null}));selTake=takes.length-1;
  for(const r of ROLES){updateInk(P[r.id]);touch(P[r.id])}refreshVisInk();rigged=false;if(o.rigged||PUP.photo)autoRig(true);if(PUP.photo&&BODY.has(S.active))S.active='mouth';
  U.length=R.length=0;undoBtns();renderLayers();renderTakes();renderRigList();renderBgs();
+ if(o.meta){proj.id=o.meta.id||null;proj.name=o.meta.name||'Untitled puppet';proj.dirty=!!o.meta.dirty}else{proj.id=null;proj.name='Untitled puppet';proj.dirty=false}updateTitle();
 }
 const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('puppet-studio',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 async function idbSet(k,v){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('p','readwrite');tx.objectStore('p').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
 async function idbGet(k){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('p').objectStore('p').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-let saveT;function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(()=>{try{idbSet('project',serialize()).catch(()=>{})}catch(e){}},2500)}
+let saveT;function scheduleSave(){markDirty();clearTimeout(saveT);saveT=setTimeout(()=>{try{idbSet('project',serialize()).catch(()=>{})}catch(e){}},2500)}
 
 /* ---------- soft-bend meshes & WebGL skinning ---------- */
 const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -1652,20 +1671,7 @@ $('#an-len').addEventListener('change',e=>{anim.len=clamp(Math.round(+e.target.v
 $('#an-onion').addEventListener('change',e=>anim.onion=e.target.checked);$('#an-loop').addEventListener('change',e=>anim.loop=e.target.checked);
 let clrArm=0;$('#an-clear').onclick=e=>{if(Date.now()-clrArm>2500){clrArm=Date.now();e.target.textContent='Tap again to clear';setTimeout(()=>e.target.textContent='Clear all keys',2500);return}anim.tracks={};e.target.textContent='Clear all keys';renderAnimPanel();scheduleSave();toast('All keys cleared')};
 $('#zin').onclick=()=>zoomAt(1.25,wrap.clientWidth/2,wrap.clientHeight/2);$('#zout').onclick=()=>zoomAt(.8,wrap.clientWidth/2,wrap.clientHeight/2);$('#zfit').onclick=fit;
-const fm=$('#filemenu');$('#filebtn').onclick=e=>{e.stopPropagation();fm.classList.toggle('open')};document.addEventListener('click',()=>fm.classList.remove('open'));
-let confirmNew=0;
-fm.querySelector('.dd').addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
- if(act==='new'){if(Date.now()-confirmNew>3000){confirmNew=Date.now();e.stopPropagation();a.textContent='Tap again to clear everything';setTimeout(()=>a.textContent='New blank puppet',3000);return}
-  a.textContent='New blank puppet';PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;anim.tracks={};anim.f=0;for(const r of ROLES)resetFrames(P[r.id]);for(const r of ROLES){updateInk(P[r.id]);touch(P[r.id]);P[r.id].pivot=null}refreshVisInk();rigged=false;takes.length=0;selTake=-1;U.length=R.length=0;undoBtns();renderLayers();renderTakes();renderRigList();setMode('draw');scheduleSave();toast('Blank puppet ready. Start with the torso.')}
- if(act==='starter'){U.length=R.length=0;undoBtns();drawStarter();autoRig(true);renderLayers();renderRigList();scheduleSave();toast('Sample puppet loaded')}
- if(act==='photo'){setMode('photo');$('#f-photo').click()}
- if(act==='bull')openBull(false);
- if(act==='save')saveFile('puppetwerx-project.json',new Blob([JSON.stringify(serialize())],{type:'application/json'}));
- if(act==='open')$('#f-proj').click();
- if(act==='png'){const c=document.createElement('canvas');c.width=c.height=DOC;const x=c.getContext('2d');if(S.mode==='perform'){x.fillStyle=S.bg;x.fillRect(0,0,DOC,DOC)}if(!rigged)autoRig(true);renderPuppet(x,new DOMMatrix(),S.mode==='perform'?lastPose:REST,DOC,DOC)
-  c.toBlob(b=>saveFile('puppet-frame.png',b),'image/png')}
-});
-$('#f-proj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadProject(JSON.parse(await f.text()));toast('Opened '+f.name)}catch(err){toast('Could not open: '+err.message)}};
+$('#f-proj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadProject(JSON.parse(await f.text()));proj.id=null;proj.name=f.name.replace(/\.puppetwerx\.json$|\.json$/i,'')||'Untitled puppet';proj.dirty=true;updateTitle();if(PUP.photo){setMode('perform');fit()}toast('Opened '+f.name+'. Use Save as to keep it in the app.')}catch(err){toast('Could not open: '+err.message)}};
 
 // perform UI
 $('#in-cam').onclick=toggleCam;$('#in-mic').onclick=toggleMic;$('#in-audio').onclick=()=>{ensureAC();$('#f-audio').click()};
@@ -1686,6 +1692,8 @@ $('#exp').onclick=exportTake;
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input[type=text],input[type=number],textarea'))return;
  const mod=e.ctrlKey||e.metaKey;
+ if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();e.shiftKey?doSaveAs():doSave();return}
+ if(mod&&e.key.toLowerCase()==='o'){e.preventDefault();doOpen();return}
  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
  if(mod)return;
@@ -1698,17 +1706,110 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',()=>{});
 
+/* ---------- menu bar, dialogs and saved projects ---------- */
+const APP_VERSION='0.6.0';
+const CHANGES=[
+ ['0.6.0',['File, Edit, View and Help menus','Saved projects in the app: New, Open, Save, Save as, Rename','Asks before throwing away unsaved changes','Keyboard shortcuts for Save and Open','The bull example was removed; the demo character opens instead']],
+ ['0.5.1',['Renamed to Puppetwerx']],
+ ['0.5.0',['Multi-view photo puppets that turn around','Mirror a view to make the missing side','View row in Animate']],
+ ['0.4.0',['Jaw and blinks on photo puppets','Animate tab with timeline, keys and tweens','Body parts as symbols with their own frames','Auto lip-sync']],
+ ['0.3.0',['Puppets from photos','Soft bend deformation']]];
+const MODK=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl+';
+const proj={id:null,name:'Untitled puppet',dirty:false};
+function updateTitle(){$('#projname').textContent=proj.name+(proj.dirty?' •':'');$('#projname').title=proj.dirty?'Unsaved changes':'Saved';try{document.title=proj.name+' · Puppetwerx'}catch(e){}}
+function markDirty(){if(!proj.dirty){proj.dirty=true;updateTitle()}}
+/* dialog */
+let dlgResolve=null;
+function dialog({title,body,buttons,onOpen,wide}){return new Promise(res=>{if(dlgResolve)dlgResolve(null);dlgResolve=res;const m=$('#modal');$('#mtitle').textContent=title;$('#mbody').innerHTML=body||'';
+ $('#mbtns').innerHTML=(buttons||[]).map((b,i)=>`<button class="ib${b.primary?' pri':''}" data-i="${i}">${esc(b.label)}</button>`).join('');
+ m.querySelector('.mbox').classList.toggle('wide',!!wide);m.hidden=false;$('#mbtns').onclick=e=>{const b=e.target.closest('[data-i]');if(b)closeDialog(buttons[+b.dataset.i].value)};
+ if(onOpen)onOpen($('#mbody'));setTimeout(()=>{const f=m.querySelector('input,.pri');if(f)f.focus()},30)})}
+function closeDialog(v){$('#modal').hidden=true;const r=dlgResolve;dlgResolve=null;if(r)r(v)}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeDialog(null)});
+async function askName(title,def){const v=await dialog({title,body:`<label class="fld" for="nameIn">Name</label><input id="nameIn" class="txt" type="text" maxlength="80" value="${esc(def||'')}" autocomplete="off">`,
+ buttons:[{label:'Cancel',value:null},{label:'Save',primary:true,value:'ok'}],onOpen:b=>{const i=b.querySelector('input');i.select();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeDialog('ok')}})}});
+ if(v!=='ok')return null;const n=($('#nameIn')?$('#nameIn').value:'').trim();return n||null}
+async function confirmDiscard(){if(!proj.dirty)return true;const v=await dialog({title:'Save changes to “'+proj.name+'”?',body:'<p class="note">Your changes will be lost if you don’t save them.</p>',
+ buttons:[{label:'Cancel',value:null},{label:'Don’t save',value:'no'},{label:'Save',primary:true,value:'save'}]});
+ if(v==='save')return await doSave();return v==='no'}
+/* library in browser storage */
+const META='meta:',PROJ='proj:';
+async function libList(){const db=await idb();return new Promise(res=>{const out=[];const rq=db.transaction('p').objectStore('p').openCursor();
+ rq.onsuccess=()=>{const c=rq.result;if(!c)return res(out.sort((a,b)=>b.updated-a.updated));if(String(c.key).startsWith(META))out.push(Object.assign({id:String(c.key).slice(META.length)},c.value));c.continue()};rq.onerror=()=>res(out)})}
+async function idbDel(k){const db=await idb();return new Promise(res=>{const tx=db.transaction('p','readwrite');tx.objectStore('p').delete(k);tx.oncomplete=res;tx.onerror=res})}
+function thumbURL(){const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#fffdf9';x.fillRect(0,0,160,160);
+ try{if(!rigged)autoRig(true);renderPuppet(x,new DOMMatrix().scale(160/DOC),REST,160,160)}catch(e){}return c.toDataURL('image/jpeg',.82)}
+async function libSave(){proj.dirty=false;const data=serialize();await idbSet(PROJ+proj.id,data);await idbSet(META+proj.id,{name:proj.name,updated:Date.now(),thumb:thumbURL()});await idbSet('project',data);updateTitle()}
+async function doSave(){if(!proj.id)return doSaveAs();try{await libSave();toast('Saved “'+proj.name+'”');return true}catch(e){proj.dirty=true;updateTitle();toast('Could not save in this browser. Use File, Save a copy as file instead.');return false}}
+async function doSaveAs(){const n=await askName('Save puppet as',proj.id?proj.name+' copy':proj.name==='Untitled puppet'?'':proj.name);if(!n)return false;proj.id=Date.now().toString(36);proj.name=n;return doSave()}
+async function doRename(){const n=await askName('Rename puppet',proj.name);if(!n)return;proj.name=n;if(proj.id)await doSave();else{markDirty();updateTitle()}}
+async function openFromLibrary(id){try{const data=await idbGet(PROJ+id);if(!data)throw new Error('missing');await loadProject(data);proj.id=id;const meta=(await libList()).find(x=>x.id===id);proj.name=meta?meta.name:proj.name;proj.dirty=false;updateTitle();
+  await idbSet('project',serialize());if(PUP.photo){setMode('perform');fit()}else setMode('draw');toast('Opened “'+proj.name+'”')}catch(e){toast('Could not open that puppet.')}}
+async function doOpen(){let list=[];try{list=await libList()}catch(e){}
+ const card=p=>`<div class="pcard"><button class="popen" data-open="${esc(p.id)}">${p.thumb&&/^data:image\//.test(p.thumb)?`<img src="${p.thumb}" alt="">`:'<span class="noimg"></span>'}<b>${esc(p.name)}</b><small>${new Date(p.updated).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</small></button><button class="pdel" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`;
+ const v=await dialog({title:'Open puppet',wide:true,body:list.length?`<div class="pgrid">${list.map(card).join('')}</div>`:'<p class="note">No saved puppets yet. Use File, Save as to keep the one you’re working on.</p>',
+  buttons:[{label:'Cancel',value:null},{label:'Open a project file…',value:'file'}],
+  onOpen:b=>{let arm=null;b.onclick=async e=>{const o=e.target.closest('[data-open]');if(o){closeDialog('id:'+o.dataset.open);return}
+   const d=e.target.closest('[data-del]');if(d){if(arm!==d.dataset.del){arm=d.dataset.del;d.textContent='Tap again';return}await idbDel(META+arm);await idbDel(PROJ+arm);if(proj.id===arm){proj.id=null;markDirty()}d.closest('.pcard').remove();toast('Deleted')}}}});
+ if(!v)return;if(v==='file'){if(await confirmDiscard())$('#f-proj').click();return}
+ if(v.startsWith('id:')){if(await confirmDiscard())openFromLibrary(v.slice(3))}}
+function resetPuppet(){PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;anim.tracks={};anim.f=0;for(const r of ROLES)resetFrames(P[r.id]);
+ for(const r of ROLES){updateInk(P[r.id]);touch(P[r.id]);P[r.id].pivot=null;P[r.id].visible=true}refreshVisInk();rigged=false;takes.length=0;selTake=-1;U.length=R.length=0;undoBtns()}
+function afterNew(name){proj.id=null;proj.name=name||'Untitled puppet';renderLayers();renderTakes();renderRigList();scheduleSave();proj.dirty=false;updateTitle()}
+async function newBlank(){if(!await confirmDiscard())return;resetPuppet();afterNew();setMode('draw');toast('Blank puppet ready. Start with the torso.')}
+async function newDemo(){if(!await confirmDiscard())return;resetPuppet();drawStarter();autoRig(true);afterNew('Demo character');setMode('draw');toast('Demo character loaded')}
+async function newPhoto(){const was=proj.dirty;if(!await confirmDiscard())return;resetPuppet();afterNew();setMode('photo');if(!was)$('#f-photo').click();else toast('Tap Choose photo to start.')}
+function saveCopyFile(){saveFile((proj.name||'puppet').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.puppetwerx.json',new Blob([JSON.stringify(serialize())],{type:'application/json'}))}
+function exportPNG(){const c=document.createElement('canvas');c.width=c.height=DOC;const x=c.getContext('2d');if(S.mode==='perform'){x.fillStyle=S.bg;x.fillRect(0,0,DOC,DOC)}if(!rigged)autoRig(true);
+ renderPuppet(x,new DOMMatrix(),S.mode==='perform'?lastPose:S.mode==='animate'?animPose(anim.f):REST,DOC,DOC);c.toBlob(b=>saveFile((proj.name||'puppet').replace(/\W+/g,'-').toLowerCase()+'-frame.png',b),'image/png')}
+function exportVideoMenu(){if(S.mode==='animate'||(S.mode!=='perform'&&Object.keys(anim.tracks).length)){exportAnim();return}if(takes[selTake]){exportTake();return}
+ toast('Record a take in Perform, or add keys in Animate, then export.')}
+function symFrame(kind){if(S.mode!=='draw'){setMode('draw')}renderLayers();const b=document.querySelector(`[data-fa="${kind}"]`);if(b)b.click()}
+function toggleOpt(id){const c=$(id);c.checked=!c.checked;c.dispatchEvent(new Event('change'))}
+async function clearKeys(){const v=await dialog({title:'Clear all keys?',body:'<p class="note">Every key on the timeline is removed. Your drawings and rig stay.</p>',buttons:[{label:'Cancel',value:null},{label:'Clear keys',primary:true,value:'ok'}]});if(v==='ok'){anim.tracks={};renderAnimPanel();scheduleSave();toast('All keys cleared')}}
+function showShortcuts(){const rows=[['Save',MODK+'S'],['Save as',MODK+'Shift+S'],['Open',MODK+'O'],['Undo',MODK+'Z'],['Redo',MODK+'Shift+Z'],['Brush, eraser, smudge, fill','B, E, S, G'],['Line, rectangle, ellipse','L, U, O'],['Eyedropper, move','I, V'],['Brush size','[ and ]'],['Triggers in Perform','1 to 8'],['Record a take','R'],['Play take or animation','Space'],['Previous and next frame',', and .'],['Add key, delete key','K, Delete'],['Zoom on the stage',MODK+'scroll or pinch']];
+ dialog({title:'Keyboard shortcuts',body:`<table class="kt">${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><kbd>${esc(r[1])}</kbd></td></tr>`).join('')}</table>`,buttons:[{label:'Close',primary:true,value:null}]})}
+function showWhatsNew(){dialog({title:'What’s new in Puppetwerx',wide:true,body:CHANGES.map(([v,items])=>`<h4>v${v}</h4><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join(''),buttons:[{label:'Close',primary:true,value:null}]})}
+function showAbout(){dialog({title:'Puppetwerx v'+APP_VERSION,body:'<p class="note">Draw, rig and perform 2D puppets, including puppets made from photos of real ones. Projects are saved in this browser. Use File, Save a copy as file to back them up or move them to another device.</p>',buttons:[{label:'Close',primary:true,value:null}]})}
+/* menus */
+const MENUS=[
+ ['File',()=>[
+  {l:'New blank puppet',r:newBlank},{l:'New from demo character',r:newDemo},{l:'New puppet from a photo…',r:newPhoto},'-',
+  {l:'Open…',k:MODK+'O',r:doOpen},{l:'Open a project file…',r:async()=>{if(await confirmDiscard())$('#f-proj').click()}},'-',
+  {l:'Save',k:MODK+'S',r:doSave},{l:'Save as…',k:MODK+'Shift+S',r:doSaveAs},{l:'Rename…',r:doRename},{l:'Save a copy as file (.json)',r:saveCopyFile},'-',
+  {l:'Import image into selected part…',r:()=>{if(PUP.photo&&BODY.has(S.active)){toast('Select a face or hair part in Draw first.');return}$('#f-img').click()}},{l:'Import audio…',r:()=>{ensureAC();$('#f-audio').click()}},'-',
+  {l:'Export frame as PNG',r:exportPNG},{l:'Export video',r:exportVideoMenu,d:()=>!takes.length&&!Object.keys(anim.tracks).length}]],
+ ['Edit',()=>[
+  {l:'Undo',k:MODK+'Z',r:()=>S.mode==='photo'?photoUndo():undo(),d:()=>S.mode!=='photo'&&!U.length},{l:'Redo',k:MODK+'Shift+Z',r:redo,d:()=>!R.length},'-',
+  {l:'Clear selected part',r:()=>{setMode('draw');$('#l-clear').click()}},{l:'Mirror limb to the other side',r:()=>{setMode('draw');$('#l-mirror').click()}},'-',
+  {l:'New frame in selected symbol',r:()=>symFrame('add')},{l:'Duplicate frame in selected symbol',r:()=>symFrame('dup')},'-',
+  {l:'Add key',k:'K',r:()=>{setMode('animate');addKeyNow()}},{l:'Delete key',k:'Del',r:()=>{if(delKey(anim.sel,Math.round(anim.f)))toast('Key deleted');renderAnimPanel()},d:()=>S.mode!=='animate'},{l:'Clear all keys…',r:clearKeys,d:()=>!Object.keys(anim.tracks).length}]],
+ ['View',()=>[
+  ...[['draw','Draw'],['photo','Photo'],['rig','Rig'],['animate','Animate'],['perform','Perform']].map(([m,l])=>({l,c:S.mode===m,r:()=>setMode(m)})),'-',
+  {l:'Zoom in',r:()=>zoomAt(1.25,wrap.clientWidth/2,wrap.clientHeight/2)},{l:'Zoom out',r:()=>zoomAt(.8,wrap.clientWidth/2,wrap.clientHeight/2)},{l:'Fit to window',r:fit},'-',
+  {l:'Onion skin in Draw',c:S.onion,r:()=>toggleOpt('#o-onion')},{l:'Dim other parts',c:S.dim,r:()=>toggleOpt('#o-dim')},{l:'Show bones in Rig',c:S.bones,r:()=>toggleOpt('#o-bones')},{l:'Onion skin in Animate',c:anim.onion,r:()=>toggleOpt('#an-onion')}]],
+ ['Help',()=>[{l:'Keyboard shortcuts',r:showShortcuts},{l:'What’s new',r:showWhatsNew},{l:'About Puppetwerx',r:showAbout}]]];
+let menuItems=[];
+function renderMenubar(){$('#menubar').innerHTML=MENUS.map(([n],i)=>`<div class="mwrap"><button class="mb" data-m="${i}" aria-haspopup="true" aria-expanded="false">${n}</button><div class="mdd" role="menu"></div></div>`).join('')}
+function openMenu(i){const w=document.querySelectorAll('#menubar .mwrap');w.forEach((x,j)=>{x.classList.toggle('open',j===i);x.querySelector('.mb').setAttribute('aria-expanded',j===i)});if(i<0)return;
+ menuItems=MENUS[i][1]();w[i].querySelector('.mdd').innerHTML=menuItems.map((it,j)=>it==='-'?'<div class="msep"></div>':`<button class="mi" role="menuitem" data-mi="${j}"${it.d&&it.d()?' disabled':''}><span><span class="ck">${it.c?'✓':''}</span>${esc(it.l)}</span>${it.k?`<kbd>${esc(it.k)}</kbd>`:''}</button>`).join('')}
+$('#menubar').addEventListener('click',e=>{e.stopPropagation();const mb=e.target.closest('.mb');if(mb){const i=+mb.dataset.m;openMenu(mb.parentElement.classList.contains('open')?-1:i);return}
+ const mi=e.target.closest('[data-mi]');if(mi&&!mi.disabled){const it=menuItems[+mi.dataset.mi];openMenu(-1);it.r()}});
+$('#menubar').addEventListener('mouseover',e=>{const mb=e.target.closest('.mb');if(mb&&document.querySelector('#menubar .mwrap.open')&&!mb.parentElement.classList.contains('open'))openMenu(+mb.dataset.m)});
+document.addEventListener('click',()=>openMenu(-1));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden)closeDialog(null);else openMenu(-1)}});
+renderMenubar();updateTitle();
+
 /* ---------- boot ---------- */
 setColor(S.color);setTool('brush');syncSoftUI();photoBtns();setSize(BR.ink.size);renderBgs();undoBtns();renderTakes();
 (async()=>{let loaded=false;try{const o=await idbGet('project');if(o&&o.parts){await loadProject(o);loaded=ROLES.some(r=>P[r.id].ink)||PUP.photo}}catch(e){console.warn('restore failed',e)}
- if(!loaded){drawStarter();autoRig(true)}
- renderLayers();renderRigList();if(loaded&&PUP.photo){setMode('perform');fit()}
- let shown=false;try{shown=localStorage.getItem('ps-bull-shown')==='1'}catch(e){}
- if(!shown&&!PUP.photo&&await openBull(true)){try{await idbSet('project',serialize());localStorage.setItem('ps-bull-shown','1')}catch(e){}}
+ if(!loaded){drawStarter();autoRig(true);proj.id=null;proj.name='Demo character'}
+ renderLayers();renderRigList();if(!loaded){proj.dirty=false;updateTitle()}if(loaded&&PUP.photo){setMode('perform');fit()}
+ let hadBull=false;try{hadBull=localStorage.getItem('ps-bull-shown')==='1'&&localStorage.getItem('ps-bull-removed')!=='1'}catch(e){}
+ const fj=VIEWS[0]&&VIEWS[0].joints&&VIEWS[0].joints.neck;const isBull=PUP.photo&&VIEWS.length===4&&VIEWS.some(v=>v.type==='bq3r')&&VIEWS.some(v=>v.type==='back')&&(hadBull||(fj&&fj.x===413&&fj.y===214));
+ if(isBull){PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;U.length=R.length=0;undoBtns();drawStarter();autoRig(true);renderLayers();renderRigList();setMode('draw');fit();scheduleSave();proj.id=null;proj.name='Demo character';proj.dirty=false;updateTitle()}
+ try{localStorage.setItem('ps-bull-removed','1')}catch(e){}
 })();
-async function openBull(quiet){try{const r=await fetch('bull.json');if(!r.ok)throw 0;const o=await r.json();await loadProject(o);setMode('perform');fit();
-  toast('Your bull puppet, rigged in 4 views. Move the pointer left and right to turn him, press 7 to turn around, 8 to spin.');if(!quiet)scheduleSave();return true}
- catch(e){if(!quiet)toast('The bull puppet file is not available in this copy of the app.');return false}}
 requestAnimationFrame(frame);
 }
 </script>

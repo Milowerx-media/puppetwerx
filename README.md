@@ -54,13 +54,19 @@ Camera face tracking and the live microphone need the app served over `https`, w
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole app |
-| `bull.json` | Example photo puppet with four views. The app opens it the first time, and it's always available under **Project > Open the bull puppet** |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 | `CHANGELOG.md` | What changed in each version |
 
-## Your work
+## Menus and saving
 
-Projects save automatically in the browser you use. To move a project to another device or keep a backup, use **Project > Save project file** and **Project > Open project file**.
+- **File:** New blank puppet, New from demo character, New puppet from a photo, Open, Save, Save as, Rename, Save a copy as file, Import image or audio, Export frame as PNG, Export video
+- **Edit:** Undo, Redo, Clear selected part, Mirror limb, New or duplicate symbol frame, Add key, Delete key, Clear all keys
+- **View:** switch between Draw, Photo, Rig, Animate and Perform, zoom, and onion skin and bone display
+- **Help:** Keyboard shortcuts, What's new, About
+
+Puppets you save with **Save** or **Save as** are kept in the browser you use, and **Open** lists them with a picture of each. The app also keeps your current work between visits, and asks before throwing away unsaved changes. To back up a puppet or move it to another device, use **File > Save a copy as file**, then **File > Open a project file** on the other device.
+
+Shortcuts: Ctrl+S (Save), Ctrl+Shift+S (Save as), Ctrl+O (Open). On a Mac or iPad keyboard, use Command instead of Ctrl.
 
 ## Version
 

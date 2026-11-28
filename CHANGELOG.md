@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 (2026-11-28)
+- File, Edit, View and Help menus
+- Saved projects in the app: New, Open (with pictures), Save, Save as, Rename
+- Asks before throwing away unsaved changes; the project name shows in the top bar with a dot when there are unsaved changes
+- Ctrl+S, Ctrl+Shift+S and Ctrl+O shortcuts
+- Keyboard shortcuts, What's new and About in the Help menu
+- The bull example was removed; the demo character opens instead
+
 ## 0.5.1 (2026-11-28)
 - Renamed from Puppet Studio to Puppetwerx. Saved projects and project files carry over.
 
