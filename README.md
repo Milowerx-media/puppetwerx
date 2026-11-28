@@ -15,6 +15,7 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 **Rig**
 - Auto-rig finds the joints where drawn parts overlap and builds the bone chain
 - Arm and leg IK, so dragging a hand or foot poses the whole limb
+- Right-click the stage (press and hold on iPad) to add an extra bone anywhere, such as a tail, ears or a sword. It bends the drawing or photo around it and can swing in Perform
 - Soft bend: parts curve around each joint instead of hinging
 
 **Photo puppets**
@@ -26,7 +27,8 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 **Perform**
 - The pointer steers the head and eyes; drag hands and feet with one or more fingers
 - Triggers for wave, jump, nod, surprise, shrug, talk, turn around and spin
-- Lip sync from an audio file or the microphone, and face tracking from the camera
+- Lip sync from an audio file or the microphone
+- Webcam tracking of your face and body: head, blinks, brows, gaze and mouth, plus arms, legs and lean
 - Record takes and export them as video with sound
 
 **Animate**

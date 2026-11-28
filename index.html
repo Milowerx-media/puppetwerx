@@ -47,6 +47,8 @@ button{cursor:pointer}
 .mi:hover{background:var(--bg)}.mi[disabled]{opacity:.4;pointer-events:none}
 .mi .ck{display:inline-block;width:18px;color:var(--acc);font-weight:700}
 .msep{border-top:1px solid var(--line);margin:5px 4px}
+.ctx{position:fixed;display:block;min-width:230px;z-index:55}.ctx[hidden]{display:none}
+.cbr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.cbr small{display:block;color:var(--muted);font-size:12px}.cbr .ib{min-height:36px;padding:0 9px;font-size:13px}
 .mi>span:first-child{display:flex;align-items:baseline}
 @media(max-width:600px){.mdd{position:fixed;left:8px;right:8px;top:52px;min-width:0;max-height:75vh;overflow:auto}.mi kbd{display:none}}
 .projname{font-size:13px;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -180,7 +182,7 @@ body[data-mode=animate] #atl{display:block}
 </head>
 <body data-mode="draw">
 <header class="top">
- <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#ff5a36"/><rect x="10" y="17" width="12" height="11" rx="4" fill="#14a395"/><path d="M16 3V0M9 5 7 2M23 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Puppetwerx</span><small class="ver" title="Puppetwerx version">v0.6.0</small></div>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#ff5a36"/><rect x="10" y="17" width="12" height="11" rx="4" fill="#14a395"/><path d="M16 3V0M9 5 7 2M23 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Puppetwerx</span><small class="ver" title="Puppetwerx version">v0.7.0</small></div>
  <nav class="menubar" id="menubar" aria-label="Menus"></nav>
  <span class="projname" id="projname"></span>
  <nav class="tabs" role="group" aria-label="Mode">
@@ -292,6 +294,10 @@ body[data-mode=animate] #atl{display:block}
    <p class="note">Drag any joint on the stage to move it. Flip a limb if its elbow or knee bends the wrong way.</p>
    <div class="btns" id="flips"></div>
    <label class="chk" style="margin-top:8px"><input type="checkbox" id="o-bones" checked> Show bones</label>
+   <h3>Extra bones</h3>
+   <p class="note">Right-click the stage (press and hold on iPad) to add a bone anywhere: a tail, ears, a sword or a belly. It follows the nearest bone and the drawing around it bends with it. Drag its round end to aim it.</p>
+   <div class="btns"><button class="ib" id="cb-add">+ Add bone (then tap the stage)</button></div>
+   <div id="cb-list"></div>
    <h3>Deformation</h3>
    <label class="chk"><input type="checkbox" id="o-soft" checked> Soft bend at joints</label>
    <div class="row"><label for="softness">Softness</label><input type="range" id="softness" min="0" max="100" value="45"><output id="softo">45%</output></div>
@@ -372,6 +378,8 @@ body[data-mode=animate] #atl{display:block}
    <label class="chk"><input type="checkbox" id="b-handles" checked> Show limb handles</label>
    <label class="chk"><input type="checkbox" id="b-mirror" checked> Mirror camera</label>
    <label class="chk"><input type="checkbox" id="b-turn" checked> Head turn switches views</label>
+   <label class="chk"><input type="checkbox" id="b-tarms" checked> Camera moves the arms</label>
+   <label class="chk"><input type="checkbox" id="b-tlegs" checked> Camera moves the legs</label>
    <h3>Background</h3>
    <div class="bgs" id="bgs"></div>
   </div>
@@ -404,6 +412,7 @@ body[data-mode=animate] #atl{display:block}
  <canvas id="tlc"></canvas>
 </footer>
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle"></h2><div id="mbody"></div><div class="mbtns" id="mbtns"></div></div></div>
+<div id="ctx" class="mdd ctx" hidden></div>
 <div id="toast" role="status"></div>
 <input type="file" id="f-proj" accept=".json,application/json" hidden>
 <input type="file" id="f-img" accept="image/*" hidden>
@@ -476,7 +485,7 @@ const BR={
 };
 const S={mode:'draw',tool:'brush',brush:'ink',color:'#2b2523',size:10,opacity:1,smooth:.45,tol:48,
  pressure:true,mirror:false,pencil:false,dim:true,fillShape:false,sample:true,active:'head',bones:true,bg:'#fffdf9',soft:true,softness:.45,onion:true};
-const B={blink:true,breathe:true,hair:true,spring:true,handles:true,camMirror:true,turn:true};
+const B={blink:true,breathe:true,hair:true,spring:true,handles:true,camMirror:true,turn:true,trackArms:true,trackLegs:true};
 const view={s:1,x:0,y:0,fitted:false};
 const stage=$('#stage'),ctx=stage.getContext('2d'),wrap=$('#wrap');
 const sc=mk(),sctx=sc.getContext('2d');
@@ -504,7 +513,7 @@ function autoRig(quiet){
  const M={};for(const r of ROLES)M[r.id]=partMask(P[r.id]);
  if(PUP.photo){applyPhotoRig();if(!PUP.face)PUP.face=guessFace();buildFace()}
  if(!PUP.photo&&!M.torso.n){if(!quiet)toast('Draw the torso first. It is the root of the rig.');return false}
- for(const r of ROLES){if(r.internal||(PUP.photo&&BODY.has(r.id)))continue;const p=P[r.id],m=M[r.id];p.ink=m.n>0;p.mk=m;
+ for(const r of ROLES){if(r.custom){const p=P[r.id],m=M[r.id];p.ink=m.n>0;p.mk=m;continue}if(r.internal||(PUP.photo&&BODY.has(r.id)))continue;const p=P[r.id],m=M[r.id];p.ink=m.n>0;p.mk=m;
   if(!m.n){p.pivot=p.tip=p.cen=null;continue}
   p.cen={x:m.cx,y:m.cy};
   if(r.kind==='root'){p.pivot={x:m.cx,y:(m.bb[3]+.5)*MSC-((m.bb[3]-m.bb[1])*MSC*.12)}}
@@ -524,14 +533,14 @@ function autoRig(quiet){
    p.tip={x:fx,y:fy};
   }
  }
- rigged=true;meshDirty=true;renderRigList();scheduleSave();
+ applyCustomBones();rigged=true;meshDirty=true;renderRigList();scheduleSave();
  if(!quiet){const n=ROLES.filter(r=>P[r.id].pivot).length;toast('Rigged '+n+' parts with '+limbCount()+' IK limbs')}
  return true;
 }
 function limbCount(){let n=0;for(const k in LIMBS){const L=LIMBS[k];if(P[L.u].pivot&&P[L.l].pivot&&(L.e&&P[L.e].pivot||P[L.l].tip))n++}return n}
 function renderRigList(){
  const el=$('#riglist');
- const rows=ROLES.slice().reverse().filter(r=>!r.internal).map(r=>{const p=P[r.id];const s=PUP.photo&&BODY.has(r.id)?(r.id.startsWith('hand')?'<span class="no">part of forearm</span>':'<span class="ok">from photo</span>'):!p.ink?'<span class="no">empty</span>':p.pivot?'<span class="ok">rigged</span>':'<span class="no">not rigged</span>';return`<span>${r.name}</span>${s}`});
+ const rows=ROLES.slice().reverse().filter(r=>!r.internal).map(r=>{const p=P[r.id];const s=r.custom?'<span class="ok">extra bone</span>':PUP.photo&&BODY.has(r.id)?(r.id.startsWith('hand')?'<span class="no">part of forearm</span>':'<span class="ok">from photo</span>'):!p.ink?'<span class="no">empty</span>':p.pivot?'<span class="ok">rigged</span>':'<span class="no">not rigged</span>';return`<span>${r.name}</span>${s}`});
  rows.push(`<span><b>IK limbs</b></span><span class="ok">${limbCount()} of 4</span>`);
  el.innerHTML=rows.join('');
  $('#flips').innerHTML=Object.entries(LIMBS).map(([k,L])=>`<button class="ib" data-flip="${k}" aria-pressed="${flip[k]}">${L.name}: ${flip[k]?'bend in':'bend out'}</button>`).join('');
@@ -688,7 +697,7 @@ function floodFill(p,c,pt){
 /* ---------- sample puppet ---------- */
 function drawStarter(){
  const ink='#2b2523',skin='#f4b994',shirt='#ff6b4a',pants='#33467a',hair='#3a2a22',shoe='#2b2523',mouthC='#5a1f1f';
- for(const r of ROLES)resetFrames(P[r.id]);anim.tracks={};anim.f=0;
+ clearCustom();for(const r of ROLES)resetFrames(P[r.id]);anim.tracks={};anim.f=0;
  const g=(id,k='main')=>{const x=P[id].frames[k].getContext('2d');x.lineJoin=x.lineCap='round';return x};
  const cap=(x,a,b,w,f)=>{x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineWidth=w+10;x.strokeStyle=ink;x.stroke();x.lineWidth=w;x.strokeStyle=f;x.stroke()};
  const blob=(x,fn,f,lw=5)=>{x.beginPath();fn();x.fillStyle=f;x.fill();x.lineWidth=lw;x.strokeStyle=ink;x.stroke()};
@@ -728,13 +737,13 @@ let lastW=null,lastPose=newPose(),perfT0=performance.now();
 
 function restEff(k){const L=LIMBS[k];return L.e&&P[L.e].pivot?P[L.e].pivot:P[L.l].tip}
 function limbReady(k){const L=LIMBS[k];if(hiddenLimbs()[k])return false;return P[L.u].pivot&&P[L.l].pivot&&restEff(k)}
-function solveIK(k,tw,Mt,pose){
+function solveIK(k,tw,Mt,pose,sgo){
  const L=LIMBS[k],U_=P[L.u],Lo=P[L.l],E=restEff(k);
  const t=Mt.inverse().transformPoint(new DOMPoint(tw.x,tw.y));
  const S0=U_.pivot,a=dist(S0,Lo.pivot),b=dist(Lo.pivot,E);if(a<1||b<1)return;
  const ru=ang(S0,Lo.pivot),rl=ang(Lo.pivot,E);
  const dx=t.x-S0.x,dy=t.y-S0.y;const d=clamp(Math.hypot(dx,dy),Math.abs(a-b)+.5,a+b-.5);
- const base=Math.atan2(dy,dx),cosA=clamp((a*a+d*d-b*b)/(2*a*d),-1,1),sg=L.sign*(flip[k]?-1:1);
+ const base=Math.atan2(dy,dx),cosA=clamp((a*a+d*d-b*b)/(2*a*d),-1,1),sg=sgo!=null?sgo:L.sign*(flip[k]?-1:1);
  const ua=base+sg*Math.acos(cosA);const Ex=S0.x+a*Math.cos(ua),Ey=S0.y+a*Math.sin(ua);
  const tx=S0.x+Math.cos(base)*d,ty=S0.y+Math.sin(base)*d;const la=Math.atan2(ty-Ey,tx-Ex);
  const ur=wrapA(ua-ru);pose.rot[L.u]=ur;pose.rot[L.l]=wrapA(la-rl-ur);
@@ -792,14 +801,17 @@ function performPose(dt,now){
   pose.view=F.view;if(F.vfrom!=null){const t=(now-F.vt0)/180;if(t<1){pose.vfrom=F.vfrom;pose.vt=t}else F.vfrom=null}}
  else if(PUP.photo&&VIEWS.length)pose.view=vData(vSel)&&vData(vSel).img?vSel:readyViews()[0];
  ensureView(pose);
- const W0=worldM(pose);const Mt=W0.torso;
+ let W0=worldM(pose);const BT=bodyTargets(W0);if(BT.__lean){pose.rot.torso=(pose.rot.torso||0)+BT.__lean*.6;W0=worldM(pose)}const Mt=W0.torso;
  for(const kk in LIMBS){if(!limbReady(kk))continue;const T=LT[kk];const L=LIMBS[kk];
   const re=restEff(kk);const restW=Mt.transformPoint(new DOMPoint(re.x,re.y));
+  const bt=BT[kk];T.sg=null;
   if(ovr[kk]){T.x=lerp(T.on?T.x:restW.x,ovr[kk].x,.35);T.y=lerp(T.on?T.y:restW.y,ovr[kk].y,.35);T.on=true}
+  else if(bt&&!T.drag){T.x=lerp(T.on?T.x:restW.x,bt.x,.45);T.y=lerp(T.on?T.y:restW.y,bt.y,.45);T.on=true;T.sg=bt.sg}
   else if(!T.drag&&T.on&&B.spring){T.x=lerp(T.x,restW.x,1-Math.exp(-dt*5));T.y=lerp(T.y,restW.y,1-Math.exp(-dt*5));if(Math.hypot(T.x-restW.x,T.y-restW.y)<1)T.on=false}
-  if(T.on)solveIK(kk,T,Mt,pose);
+  if(T.on)solveIK(kk,T,Mt,pose,T.sg);
   else{const sw=Math.sin(tsec*1.3+(L.sign>0?0:1.7))*.025*(kk.startsWith('arm')?1:0);pose.rot[L.u]=sw;pose.rot[L.l]=sw*.6}
  }
+ dangleBones(pose,dt);
  applyFaceRig(pose,pose.vis==='rest'?0:clamp(.55+F.open,.55,1.2));
  return pose;
 }
@@ -843,11 +855,13 @@ async function toggleCam(){
    const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+ver+'/vision_bundle.mjs');
    const fs=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+ver+'/wasm');
    face.lm=await vision.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'GPU'},outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true,runningMode:'VIDEO',numFaces:1})}
-  face.on=true;$('#in-cam').textContent='Camera on';$('#in-cam').setAttribute('aria-pressed','true');status('Face tracking is live: head turn, tilt, blinks, brows, gaze and mouth.');
+   try{body.lm=await vision.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1})}catch(err){body.lm=null}
+  face.on=true;$('#in-cam').textContent='Camera on';$('#in-cam').setAttribute('aria-pressed','true');status(body.lm?'Tracking is live: face (head, blinks, brows, gaze, mouth) and body (arms, legs, lean). Stand back so the camera sees your arms.':'Face tracking is live: head turn, tilt, blinks, brows, gaze and mouth. Body tracking could not load.');
  }catch(e){if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display='none';
   status('The camera is blocked in this view. Host this app on its own site (for example GitHub Pages) to use face tracking. The pointer and triggers work here.')}
 }
 function trackFace(now){
+ if(face.on&&body.lm&&(B.trackArms||B.trackLegs)){body.frame++;if(body.frame%2===1){const v=$('#cam');if(v.readyState>=2)trackPose(now);return}}
  if(!face.on||!face.lm)return;const v=$('#cam');if(v.readyState<2||v.currentTime===face.last)return;face.last=v.currentTime;
  let res;try{res=face.lm.detectForVideo(v,now)}catch(e){return}
  if(!res.faceBlendshapes||!res.faceBlendshapes.length){face.data=null;return}
@@ -905,9 +919,10 @@ async function exportVideo(base,durMs,poseAt,audioBuf,btn){
 
 /* ---------- project save / load ---------- */
 function serialize(){const parts={};for(const r of ROLES){const p=P[r.id];const fr={};for(const k in p.frames)fr[k]=p.ink?p.frames[k].toDataURL('image/png'):null;parts[r.id]={frames:fr,visible:p.visible,order:p.order,names:p.names}}
- return{app:'puppet-studio',v:3,meta:{id:proj.id,name:proj.name,dirty:proj.dirty},parts,flip,bg:S.bg,rigged,soft:S.soft,softness:S.softness,pup:PUP.photo&&PUP.img?{img:PUP.img.toDataURL('image/png'),joints:PUP.joints,face:PUP.face}:null,views:PUP.photo&&VIEWS.length?serializeViews():null,vSel,anim:{fps:anim.fps,len:anim.len,tracks:anim.tracks},takes:takes.map(t=>({name:t.name,dur:t.dur,frames:t.frames}))}}
+ return{app:'puppet-studio',v:3,customBones:CB.map(c=>({id:c.id,name:c.name,parent:c.parent,dangle:c.dangle,pos:c.pos})),meta:{id:proj.id,name:proj.name,dirty:proj.dirty},parts,flip,bg:S.bg,rigged,soft:S.soft,softness:S.softness,pup:PUP.photo&&PUP.img?{img:PUP.img.toDataURL('image/png'),joints:PUP.joints,face:PUP.face}:null,views:PUP.photo&&VIEWS.length?serializeViews():null,vSel,anim:{fps:anim.fps,len:anim.len,tracks:anim.tracks},takes:takes.map(t=>({name:t.name,dur:t.dur,frames:t.frames}))}}
 async function loadProject(o){
  if(!o||o.app!=='puppet-studio')throw new Error('Not a Puppetwerx file');
+ clearCustom();for(const c of(o.customBones||[])){const cc={id:c.id,name:c.name||'Bone',parent:c.parent||'torso',dangle:c.dangle!==false,pos:c.pos||{}};CB.push(cc);addRole(cc)}
  await Promise.all(ROLES.map(r=>{const p=P[r.id],src=o.parts[r.id];if(!src)return;p.visible=src.visible!==false;
   resetFrames(p);if(src.order&&src.order.length){for(const k of src.order)if(!p.frames[k])p.frames[k]=mk();p.order=src.order.slice();p.names=Object.assign({},p.names,src.names||{})}
   return Promise.all(Object.keys(p.frames).map(k=>new Promise(res=>{const c=p.frames[k].getContext('2d');c.clearRect(0,0,DOC,DOC);const u=src.frames&&src.frames[k];if(!u)return res();const im=new Image();im.onload=()=>{c.drawImage(im,0,0);res()};im.onerror=res;im.src=u})))}));
@@ -943,17 +958,17 @@ function gridMesh(m,g,pad){
  return{verts,uvs,idx:new Uint16Array(T),n:V.length/2,wi:new Uint8Array(V.length/2*3),ww:new Float32Array(V.length/2*3)}}
 function setW(M,i,w){let e=[...w.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);if(!e.length)e=[['torso',1]];const mx=e[0][1];e=e.filter(x=>x[1]>mx*.02);const t=e.reduce((s,x)=>s+x[1],0);
  for(let k=0;k<3;k++){M.wi[i*3+k]=e[k]?ROLE_IDX[e[k][0]]:0;M.ww[i*3+k]=e[k]?e[k][1]/t:0}}
-function boneAxis(q){const ch=ROLES.find(c=>c.parent===q.role.id&&c.kind==='bone'&&P[c.id].pivot);const end=ch?P[ch.id].pivot:q.tip;if(!end||!q.pivot)return null;const L=dist(q.pivot,end)||1;return{x:(end.x-q.pivot.x)/L,y:(end.y-q.pivot.y)/L,L}}
+function boneAxis(q){const ch=ROLES.find(c=>c.parent===q.role.id&&c.kind==='bone'&&!c.custom&&P[c.id].pivot);const end=ch?P[ch.id].pivot:q.tip;if(!end||!q.pivot)return null;const L=dist(q.pivot,end)||1;return{x:(end.x-q.pivot.x)/L,y:(end.y-q.pivot.y)/L,L}}
 function buildLayerMesh(p){
  const M=gridMesh(partMask(p),14,4),id=p.role.id,soft=S.softness;
  const rOf=(q,ax)=>clamp(ax.L*lerp(.06,.5,soft)*(q.role.id==='head'?.3:1),3,70);
  const ax=boneAxis(p),par=p.role.kind==='bone'&&p.role.parent&&P[p.role.parent].pivot?p.role.parent:null,rS=ax?rOf(p,ax):0;
  const isRoot=p.role.kind==='root',cap=isRoot?.55:1;
- const kids=ROLES.filter(c=>c.parent===id&&c.kind==='bone'&&P[c.id].pivot).map(c=>{const q=P[c.id],a=boneAxis(q);return a?{id:c.id,pv:q.pivot,a,r:rOf(q,a)*(isRoot?.7:1)}:null}).filter(Boolean);
+ const kids=ROLES.filter(c=>c.parent===id&&c.kind==='bone'&&!c.custom&&P[c.id].pivot).map(c=>{const q=P[c.id],a=boneAxis(q);return a?{id:c.id,pv:q.pivot,a,r:rOf(q,a)*(isRoot?.7:1)}:null}).filter(Boolean);
  for(let i=0;i<M.n;i++){const x=M.verts[i*2],y=M.verts[i*2+1];const w=new Map([[id,1]]);
   if(par&&ax){const s=(x-p.pivot.x)*ax.x+(y-p.pivot.y)*ax.y;const t=ss(-rS,rS,s);w.set(id,t);w.set(par,1-t)}
   for(const k of kids){const d=Math.hypot(x-k.pv.x,y-k.pv.y);if(d>2*k.r)continue;const s=(x-k.pv.x)*k.a.x+(y-k.pv.y)*k.a.y;const t=cap*ss(-k.r,k.r,s)*(1-ss(k.r,2*k.r,d));if(t<=0)continue;for(const[b,v]of w)w.set(b,v*(1-t));w.set(k.id,(w.get(k.id)||0)+t)}
-  setW(M,i,w)}
+  cbInfluence(id,x,y,w,soft);setW(M,i,w)}
  return M}
 function bfs(mm,seeds){const N=MS,D=new Uint16Array(N*N).fill(65535),Q=new Int32Array(N*N);let h=0,t=0;for(const s of seeds)if(D[s]){D[s]=0;Q[t++]=s}
  while(h<t){const c=Q[h++],x=c%N,y=(c/N)|0,d=D[c]+1;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const k=yy*N+xx;if(mm&&!mm[k])continue;if(D[k]>d){D[k]=d;Q[t++]=k}}}return D}
@@ -963,8 +978,10 @@ function buildPhotoMesh(){
  const near=new Int32Array(N*N).fill(-1);{const Q=new Int32Array(N*N);let h=0,t=0;for(let i=0;i<N*N;i++)if(mm[i]){near[i]=i;Q[t++]=i}
   while(h<t){const c=Q[h++],x=c%N,y=(c/N)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const k=yy*N+xx;if(near[k]<0){near[k]=near[c];Q[t++]=k}}}}
  const J=PUP.joints,ids=Object.keys(BONESEG).filter(id=>{const h=hiddenLimbs();return!((h.armL&&id.startsWith('armL'))||(h.armR&&id.startsWith('armR'))||(h.legL&&id.startsWith('legL'))||(h.legR&&id.startsWith('legR')))});
- const fields=ids.map(id=>{const seeds=[];for(const[a,b]of BONESEG[id]){const A=J[a],B_=J[b];const L=Math.max(1,dist(A,B_)/(MSC*.5));for(let k=0;k<=L;k++){const x=lerp(A.x,B_.x,k/L)/MSC|0,y=lerp(A.y,B_.y,k/L)/MSC|0;if(x>=0&&y>=0&&x<N&&y<N){const c=y*N+x;if(mm[c])seeds.push(c)}}}
-  if(!seeds.length){const A=J[BONESEG[id][0][0]],B_=J[BONESEG[id][0][1]];const x=clamp((A.x+B_.x)/2/MSC|0,0,N-1),y=clamp((A.y+B_.y)/2/MSC|0,0,N-1);if(near[y*N+x]>=0)seeds.push(near[y*N+x])}
+ const segPts=id=>BONESEG[id]?BONESEG[id].map(([a,b])=>[J[a],J[b]]):(()=>{const q=P[id];return[[q.pivot,q.tip]]})();
+ for(const c of CB)if(P[c.id]&&P[c.id].pivot&&P[c.id].tip)ids.push(c.id);
+ const fields=ids.map(id=>{const seeds=[];for(const[A,B_]of segPts(id)){const L=Math.max(1,dist(A,B_)/(MSC*.5));for(let k=0;k<=L;k++){const x=lerp(A.x,B_.x,k/L)/MSC|0,y=lerp(A.y,B_.y,k/L)/MSC|0;if(x>=0&&y>=0&&x<N&&y<N){const c=y*N+x;if(mm[c])seeds.push(c)}}}
+  if(!seeds.length){const[A,B_]=segPts(id)[0];const x=clamp((A.x+B_.x)/2/MSC|0,0,N-1),y=clamp((A.y+B_.y)/2/MSC|0,0,N-1);if(near[y*N+x]>=0)seeds.push(near[y*N+x])}
   return bfs(mm,seeds)});
  const M=gridMesh(m,12,4),pw=lerp(6,1.6,S.softness);
  for(let i=0;i<M.n;i++){const x=clamp(M.verts[i*2]/MSC|0,0,N-1),y=clamp(M.verts[i*2+1]/MSC|0,0,N-1);const c=near[y*N+x];const w=new Map();
@@ -974,7 +991,7 @@ function buildPhotoMesh(){
 function quadMesh(id){if(QUAD[id])return QUAD[id];const verts=new Float32Array([0,0,DOC,0,DOC,DOC,0,DOC]);const M={verts,uvs:new Float32Array([0,0,1,0,1,1,0,1]),idx:new Uint16Array([0,1,2,0,2,3]),n:4,wi:new Uint8Array(12).fill(ROLE_IDX[id]),ww:new Float32Array([1,0,0,1,0,0,1,0,0,1,0,0])};return QUAD[id]=M}
 function buildMeshes(){meshDirty=false;MESH={};
  try{if(PUP.photo&&PUP.img&&PUP.joints){const d=vData(curView);MESH.__photo=d&&d.mesh?d.mesh:buildPhotoMesh();if(d)d.mesh=MESH.__photo}
-  if(S.soft&&!PUP.photo)for(const r of ROLES){const p=P[r.id];if((r.kind==='bone'||r.kind==='root')&&p.ink&&p.pivot)MESH[r.id]=buildLayerMesh(p)}}catch(e){console.warn(e)}}
+  if(!PUP.photo)for(const r of ROLES){const p=P[r.id];if(!p.ink||!p.pivot)continue;const hasCB=CB.some(c=>cbRoot(c.id)===r.id);if((S.soft&&(r.kind==='bone'||r.kind==='root'))||hasCB)MESH[r.id]=buildLayerMesh(p)}}catch(e){console.warn(e)}}
 const GL=(()=>{try{
  const c=document.createElement('canvas');const gl=c.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:true,preserveDrawingBuffer:true});if(!gl)return null;
  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
@@ -984,14 +1001,14 @@ const GL=(()=>{try{
  gl.linkProgram(pr);gl.useProgram(pr);
  const L={p:gl.getAttribLocation(pr,'p'),t:gl.getAttribLocation(pr,'t'),r0:gl.getUniformLocation(pr,'r0'),r1:gl.getUniformLocation(pr,'r1'),sz:gl.getUniformLocation(pr,'sz')};
  gl.enableVertexAttribArray(L.p);gl.enableVertexAttribArray(L.t);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- const bp=gl.createBuffer(),texs=new WeakMap(),mats=new Float32Array(ROLES.length*6);let pos=new Float32Array(1024);
+ const bp=gl.createBuffer(),texs=new WeakMap();let mats=new Float32Array(ROLES.length*6);let pos=new Float32Array(1024);
  function tex(src){let e=texs.get(src);if(!e){e={t:gl.createTexture(),v:-1};texs.set(src,e);gl.bindTexture(gl.TEXTURE_2D,e.t);
    for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
   else gl.bindTexture(gl.TEXTURE_2D,e.t);
   const v=src._v||0;if(e.v!==v){gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);e.v=v}}
  function begin(V,w,h,W){if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform3f(L.r0,V.a,V.c,V.e);gl.uniform3f(L.r1,V.b,V.d,V.f);gl.uniform2f(L.sz,w,h);
-  ROLES.forEach((r,i)=>{const m=W[r.id];mats.set([m.a,m.b,m.c,m.d,m.e,m.f],i*6)})}
+  if(mats.length<ROLES.length*6)mats=new Float32Array(ROLES.length*6);ROLES.forEach((r,i)=>{const m=W[r.id];mats.set([m.a,m.b,m.c,m.d,m.e,m.f],i*6)})}
  function draw(src,M){
   if(!M.gl){M.gl={t:gl.createBuffer(),i:gl.createBuffer()};gl.bindBuffer(gl.ARRAY_BUFFER,M.gl.t);gl.bufferData(gl.ARRAY_BUFFER,M.uvs,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M.gl.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,M.idx,gl.STATIC_DRAW)}
   if(pos.length<M.n*2)pos=new Float32Array(M.n*2);const v=M.verts,wi=M.wi,ww=M.ww;
@@ -1142,7 +1159,7 @@ function newView(type){const t=VTYPES.find(x=>x[0]===type)||VTYPES[0];return{typ
 function storeView(){const v=vData(curView);if(!v||!PUP.photo||!PUP.img)return;for(const k of VKEYS)v[k]=PUP[k]}
 function setPivotsFromJoints(){const J=PUP.joints;if(!J)return;const set=(id,pv,tp)=>{const p=P[id];p.pivot={...J[pv]};p.tip=tp?{...J[tp]}:null;p.cen=null};
  set('torso','pelvis','neck');set('head','neck','headTop');set('armLU','shoulderL','elbowL');set('armLL','elbowL','handL');set('armRU','shoulderR','elbowR');set('armRL','elbowR','handR');
- set('legLU','hipL','kneeL');set('legLL','kneeL','footL');set('legRU','hipR','kneeR');set('legRL','kneeR','footR');P.handL.pivot=P.handR.pivot=null;P.handL.cen=P.handR.cen=null;P.handL.tip=P.handR.tip=null}
+ set('legLU','hipL','kneeL');set('legLL','kneeL','footL');set('legRU','hipR','kneeR');set('legRL','kneeR','footR');P.handL.pivot=P.handR.pivot=null;P.handL.cen=P.handR.cen=null;P.handL.tip=P.handR.tip=null;applyCustomBones()}
 function loadView(i){const d=vData(i);if(!d)return;curView=i;for(const k of VKEYS)PUP[k]=d[k];if(!d.img)return;setPivotsFromJoints();P.jaw.pivot=PUP.mid?{...PUP.mid}:null;
  if(d.mesh){MESH.__photo=d.mesh}else meshDirty=true}
 function ensureView(pose){if(!PUP.photo||!VIEWS.length||pose.view==null||pose.view===curView)return false;const d=vData(pose.view);if(!d||!d.img)return false;loadView(pose.view);return true}
@@ -1242,6 +1259,7 @@ function trackRows(){const rows=[];if(PUP.photo&&VIEWS.length>1)rows.push({id:'_
  for(const r of ROLES.slice().reverse()){if(r.internal||r.id==='eyesClosed')continue;const p=P[r.id];
   if(PUP.photo&&BODY.has(r.id)){if(r.id!=='handL'&&r.id!=='handR')rows.push({id:r.id,label:r.name});continue}
   if(r.id==='mouth'){rows.push({id:'mouth',label:PUP.photo&&PUP.face&&PUP.face.jaw?'Mouth and jaw':'Mouth'});rows.push({id:'__blink',label:'Blink'});continue}
+  if(r.custom){rows.push({id:r.id,label:r.name});continue}
   if(!p.ink)continue;rows.push({id:r.id,label:r.name})}
  return rows}
 function easeF(u,e){if(!e)return u;const p=1+Math.abs(e)/35;return e>0?1-Math.pow(1-u,p):Math.pow(u,p)}
@@ -1271,6 +1289,7 @@ function playAnim(on){anim.playing=on;updateHud();$('#a-play').textContent=on?'P
 function stopSound(){if(anim.src){try{anim.src.stop()}catch(e){}anim.src=null}}
 function restartSound(){stopSound();if(!anim.sound||!anim.playing)return;ensureAC();const off=anim.f/anim.fps;if(off>=anim.sound.duration)return;const s=AC.createBufferSource();s.buffer=anim.sound;s.connect(AC.destination);s.start(0,off);anim.src=s}
 function hitPart(pt,W){
+ {const cbh=cbAt(pt,W);if(cbh)return cbh}
  if(PUP.photo){let best=null,bd=34;for(const id of BODY){const p=P[id];if(!p.pivot||!p.tip)continue;const a=W[id].transformPoint(new DOMPoint(p.pivot.x,p.pivot.y)),b=W[id].transformPoint(new DOMPoint(p.tip.x,p.tip.y));
    const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1,t=clamp(((pt.x-a.x)*dx+(pt.y-a.y)*dy)/L2,0,1),d=Math.hypot(a.x+dx*t-pt.x,a.y+dy*t-pt.y);if(d<bd){bd=d;best=id}}
   for(const r of ROLES.slice().reverse()){if(BODY.has(r.id)||r.internal)continue;const p=P[r.id];if(!p.ink||!p.mk)continue;const q=W[r.id].inverse().transformPoint(new DOMPoint(pt.x,pt.y));const xi=q.x/MSC|0,yi=q.y/MSC|0;if(xi>=0&&yi>=0&&xi<MS&&yi<MS&&p.mk.m[yi*MS+xi])return r.id}
@@ -1391,6 +1410,82 @@ function bakeTake(){const tk=takes[selTake];if(!tk)return;const fps=anim.fps,n=M
   if(v!==pv){setKey('mouth',{sym:{k:v,mode:'single'},tw:false},f);pv=v}if(b!==pb){setKey('__blink',{sym:{k:b,mode:'single'},tw:false},f);pb=b}}
  anim.len=Math.max(n,12);anim.f=0;if(tk.audio){setSound(tk.audio)}toast('Baked '+tk.name+' into keys. Every part now has keys you can edit.');renderAnimPanel()}
 
+/* ---------- extra bones (right-click or press and hold) ---------- */
+const CB=[];const cbS={};
+const segDist=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/L2,0,1);return Math.hypot(a.x+dx*t-p.x,a.y+dy*t-p.y)};
+function cbKey(){if(!PUP.photo)return'd';const v=VIEWS[curView];return'v'+(v&&v.mirror?v.src:curView)}
+function cbPos(c){const k=cbKey();if(!c.pos[k]){const any=Object.values(c.pos)[0];c.pos[k]=any?{h:{...any.h},t:{...any.t}}:{h:{x:400,y:400},t:{x:400,y:340}}}return c.pos[k]}
+function addRole(c){const r={id:c.id,name:c.name,parent:c.parent,kind:'bone',g:'Extra bones',custom:true};ROLES.push(r);ROLE_IDX[c.id]=ROLES.length-1;
+ P[c.id]={role:r,frames:{main:mk()},order:['main'],names:{main:'Frame 1'},edit:'main',visible:true,pivot:null,tip:null,cen:null,ink:false}}
+function removeRole(id){const i=ROLES.findIndex(r=>r.id===id);if(i>=0)ROLES.splice(i,1);delete P[id];for(const k in ROLE_IDX)delete ROLE_IDX[k];ROLES.forEach((r,j)=>ROLE_IDX[r.id]=j);if(S.active===id)S.active='head'}
+function clearCustom(){for(const c of CB.slice())removeRole(c.id);CB.length=0}
+function applyCustomBones(){for(const c of CB){const p=P[c.id];if(!p)continue;const q=cbPos(c);p.pivot={...q.h};p.tip={...q.t};p.role.parent=c.parent;p.role.name=c.name}}
+function boneEnd(p){if(p.tip)return p.tip;const a=boneAxis(p);return a?{x:p.pivot.x+a.x*a.L,y:p.pivot.y+a.y*a.L}:null}
+function pickParent(pt){
+ if(!PUP.photo)for(const r of ROLES.slice().reverse()){if(r.internal||r.id==='eyesClosed')continue;const p=P[r.id];if(r.custom||!p.ink||!p.mk||!p.pivot)continue;const xi=pt.x/MSC|0,yi=pt.y/MSC|0;if(xi>=0&&yi>=0&&xi<MS&&yi<MS&&p.mk.m[yi*MS+xi])return r.id}
+ let best='torso',bd=1e9;for(const r of ROLES){if(r.kind!=='bone'&&r.kind!=='root')continue;const p=P[r.id];if(!p.pivot)continue;if(PUP.photo&&(r.id==='handL'||r.id==='handR'))continue;const e=boneEnd(p)||p.pivot;const d=segDist(pt,p.pivot,e);if(d<bd){bd=d;best=r.id}}return best}
+function cbRoot(id){let r=P[id]&&P[id].role;while(r&&r.custom)r=P[r.parent]&&P[r.parent].role;return r?r.id:'torso'}
+function cbDepth(id){let n=0,r=P[id].role;while(r&&r.custom){n++;r=P[r.parent]&&P[r.parent].role}return n}
+function invalidateBones(){if(typeof invalidateViewMeshes==='function')invalidateViewMeshes();meshDirty=true}
+function addBoneAt(pt){if(!rigged)autoRig(true);const parent=pickParent(pt);const pp=P[parent].pivot||{x:pt.x,y:pt.y+60};let dx=pt.x-pp.x,dy=pt.y-pp.y,L=Math.hypot(dx,dy);if(L<4){dx=0;dy=-1;L=1}
+ const tail={x:clamp(pt.x+dx/L*70,0,DOC),y:clamp(pt.y+dy/L*70,0,DOC)};let n=1;while(CB.some(c=>c.name==='Bone '+n))n++;
+ const c={id:'cb'+Date.now().toString(36),name:'Bone '+n,parent,dangle:true,pos:{}};c.pos[cbKey()]={h:{x:pt.x,y:pt.y},t:tail};CB.push(c);addRole(c);applyCustomBones();invalidateBones();
+ renderRigList();renderCBList();renderLayers();scheduleSave();toast(c.name+' added, following '+P[parent].role.name+'. Drag its round end to aim it.')}
+function deleteBone(id){const c=CB.find(x=>x.id===id);if(!c)return;for(const o of CB)if(o.parent===id)o.parent=c.parent;CB.splice(CB.indexOf(c),1);removeRole(id);delete anim.tracks[id];applyCustomBones();invalidateBones();renderRigList();renderCBList();renderLayers();scheduleSave();toast(c.name+' deleted')}
+async function renameBone(id){const c=CB.find(x=>x.id===id);if(!c)return;const n=await askName('Rename bone',c.name);if(!n)return;c.name=n;applyCustomBones();renderCBList();renderRigList();renderLayers();scheduleSave()}
+function cbAt(pt,W){let best=null,bd=16/view.s;for(const c of CB){const p=P[c.id];if(!p||!p.pivot)continue;let a=p.pivot,b=p.tip;if(W){a=W[c.id].transformPoint(new DOMPoint(a.x,a.y));b=W[c.id].transformPoint(new DOMPoint(b.x,b.y))}const d=segDist(pt,a,b);if(d<bd){bd=d;best=c.id}}return best}
+function drawCustomBones(c,lw){for(const b of CB){const p=P[b.id];if(!p||!p.pivot||!p.tip)continue;const par=P[b.parent]&&P[b.parent].pivot;
+  if(par){c.setLineDash([4*lw,4*lw]);c.strokeStyle='rgba(124,92,255,.6)';c.lineWidth=2*lw;c.beginPath();c.moveTo(par.x,par.y);c.lineTo(p.pivot.x,p.pivot.y);c.stroke();c.setLineDash([])}
+  const ax=p.tip.x-p.pivot.x,ay=p.tip.y-p.pivot.y,L=Math.hypot(ax,ay)||1,nx=-ay/L,ny=ax/L,wd=Math.min(10,L*.18)*1;
+  c.fillStyle='rgba(124,92,255,.35)';c.strokeStyle='#7c5cff';c.lineWidth=2.5*lw;c.beginPath();c.moveTo(p.pivot.x,p.pivot.y);c.lineTo(p.pivot.x+ax*.2+nx*wd,p.pivot.y+ay*.2+ny*wd);c.lineTo(p.tip.x,p.tip.y);c.lineTo(p.pivot.x+ax*.2-nx*wd,p.pivot.y+ay*.2-ny*wd);c.closePath();c.fill();c.stroke();
+  for(const[q,end]of[[p.pivot,'h'],[p.tip,'t']]){c.fillStyle=rigDrag&&rigDrag.cb===b.id&&rigDrag.end===end?'#7c5cff':'#fff';c.beginPath();c.arc(q.x,q.y,(end==='h'?8:7)*lw*1.2,0,TAU);c.fill();c.stroke()}
+  c.font=(13*lw)+'px Outfit,sans-serif';c.fillStyle='#7c5cff';c.fillText(b.name,p.tip.x+10*lw,p.tip.y-8*lw)}}
+function renderCBList(){const el=$('#cb-list');if(!el)return;el.innerHTML=CB.length?CB.map(c=>`<div class="cbr"><div><b>${esc(c.name)}</b><small>follows ${esc((P[c.parent]&&P[c.parent].role.name)||c.parent)}</small></div>
+ <label class="chk"><input type="checkbox" data-cbd="${c.id}" ${c.dangle?'checked':''}> Swing</label><button class="ib" data-cbr="${c.id}">Rename</button><button class="ib" data-cbx="${c.id}">Delete</button></div>`).join(''):'<p class="note">No extra bones yet.</p>'}
+/* context menu */
+function showCtx(cx,cy,pt){const ctx=$('#ctx');const hit=S.mode==='rig'?cbAt(pt):null;const items=[{l:'Add bone here',r:()=>addBoneAt(pt)}];
+ if(hit){const c=CB.find(x=>x.id===hit);items.push('-',{l:'Rename “'+c.name+'”…',r:()=>renameBone(hit)},{l:'Swing in Perform',c:c.dangle,r:()=>{c.dangle=!c.dangle;renderCBList();scheduleSave()}},{l:'Delete “'+c.name+'”',r:()=>deleteBone(hit)})}
+ ctx.innerHTML=items.map((it,i)=>it==='-'?'<div class="msep"></div>':`<button class="mi" data-ci="${i}"><span><span class="ck">${it.c?'✓':''}</span>${esc(it.l)}</span></button>`).join('');
+ ctx.hidden=false;const w=ctx.offsetWidth,h=ctx.offsetHeight;ctx.style.left=Math.min(cx,innerWidth-w-8)+'px';ctx.style.top=Math.min(cy,innerHeight-h-8)+'px';
+ ctx.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-ci]');if(!b)return;ctx.hidden=true;items[+b.dataset.ci].r()}}
+document.addEventListener('click',()=>{$('#ctx').hidden=true});
+stage.addEventListener('contextmenu',e=>{if(S.mode!=='rig'&&S.mode!=='animate')return;e.preventDefault();if(S.mode==='animate'){setMode('rig')}showCtx(e.clientX,e.clientY,toDoc(e))});
+let lpT=null,lpPos=null;
+function startLongPress(e){clearTimeout(lpT);if(e.pointerType==='mouse')return;lpPos={x:e.clientX,y:e.clientY};const pt=toDoc(e);lpT=setTimeout(()=>{gest=null;showCtx(lpPos.x,lpPos.y,pt)},550)}
+function moveLongPress(e){if(lpT&&lpPos&&Math.hypot(e.clientX-lpPos.x,e.clientY-lpPos.y)>9){clearTimeout(lpT);lpT=null}}
+function endLongPress(){clearTimeout(lpT);lpT=null}
+let placeBone=false;
+/* drawn-layer influence of extra bones */
+function cbInfluence(id,x,y,w,soft){const mine=CB.filter(c=>P[c.id]&&P[c.id].pivot&&P[c.id].tip&&cbRoot(c.id)===id).sort((a,b)=>cbDepth(a.id)-cbDepth(b.id));
+ for(const c of mine){const q=P[c.id];const L=dist(q.pivot,q.tip)||1,ax=(q.tip.x-q.pivot.x)/L,ay=(q.tip.y-q.pivot.y)/L;const s=(x-q.pivot.x)*ax+(y-q.pivot.y)*ay;
+  const r=clamp(L*lerp(.12,.5,soft),5,50),R=Math.max(26,L*.55);const dr=s>0?Math.abs((x-q.pivot.x)*ay-(y-q.pivot.y)*ax):Math.hypot(x-q.pivot.x,y-q.pivot.y);
+  const t=ss(-r,r,s)*(1-ss(R,R*2,dr));if(t<=0)continue;for(const[b,v]of w)w.set(b,v*(1-t));w.set(c.id,(w.get(c.id)||0)+t)}}
+/* swinging extra bones in Perform */
+function dangleBones(pose,dt){if(!CB.length)return;const W1=worldM(pose);
+ for(const c of CB){if(!c.dangle)continue;const p=P[c.id];if(!p||!p.pivot||!p.tip)continue;const par=W1[c.parent]||W1.torso;const a=Math.atan2(par.b,par.a);const hp=par.transformPoint(new DOMPoint(p.pivot.x,p.pivot.y));
+  const tp=par.transformPoint(new DOMPoint(p.tip.x,p.tip.y));let dx=tp.x-hp.x,dy=tp.y-hp.y;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+  const s=cbS[c.id]||(cbS[c.id]={a:0,v:0,pa:a,px:hp.x,py:hp.y});const idt=1/Math.max(dt,.001);const da=wrapA(a-s.pa)*idt,vx=(hp.x-s.px)*idt,vy=(hp.y-s.py)*idt;
+  const tq=-(dx*vy-dy*vx)*.0035;s.v+=(-55*s.a-6.5*s.v-da*1.1+tq+dx*.6*Math.sign(dx)*0)*dt;s.a=clamp(s.a+s.v*dt,-1.1,1.1);s.pa=a;s.px=hp.x;s.py=hp.y;
+  pose.rot[c.id]=(pose.rot[c.id]||0)+s.a}}
+/* ---------- body tracking (webcam) ---------- */
+const body={lm:null,data:null,frame:0};
+function trackPose(now){const v=$('#cam');let res;try{res=body.lm.detectForVideo(v,now)}catch(e){return}const L=res.landmarks&&res.landmarks[0];if(!L){body.data=null;return}
+ const asp=(v.videoWidth/v.videoHeight)||1.333,mir=B.camMirror;const p=i=>({x:(mir?1-L[i].x:L[i].x)*asp,y:L[i].y,v:L[i].visibility==null?1:L[i].visibility});
+ body.data={sh:[p(11),p(12)],el:[p(13),p(14)],wr:[p(15),p(16)],hp:[p(23),p(24)],kn:[p(25),p(26)],an:[p(27),p(28)]}}
+function bodyTargets(W){const d=body.data,out={};if(!face.on||!d)return out;const sw=dist(d.sh[0],d.sh[1]);if(sw<.02)return out;
+ const mir=PUP.photo&&VIEWS[curView]&&VIEWS[curView].mirror;const toS=q=>mir?{x:DOC-q.x,y:q.y}:q;
+ const pS=k=>{const L=LIMBS[k];return toS(W.torso.transformPoint(new DOMPoint(P[L.u].pivot.x,P[L.u].pivot.y)))};
+ const ready=['armL','armR'].filter(limbReady);let scale=1;if(ready.length===2){const a=pS('armL'),b=pS('armR');scale=dist(a,b)/sw}else scale=160/sw;
+ const doPair=(keys,root,mid,end,on)=>{if(!on)return;const lim=keys.filter(limbReady).map(k=>({k,s:pS(k)})).sort((a,b)=>a.s.x-b.s.x);if(!lim.length)return;
+  const ui=[0,1].sort((i,j)=>root[i].x-root[j].x);const pairs=lim.length===2?[[lim[0],ui[0]],[lim[1],ui[1]]]:[[lim[0],lim[0].s.x<DOC/2?ui[0]:ui[1]]];
+  for(const[l,u]of pairs){const R=root[u],M=mid[u],E=end[u];if(Math.min(R.v,E.v)<.5)continue;let tx=l.s.x+(E.x-R.x)*scale,ty=l.s.y+(E.y-R.y)*scale;
+   const cr=(E.x-R.x)*(M.y-R.y)-(E.y-R.y)*(M.x-R.x);let sg=cr>=0?1:-1;if(mir){tx=DOC-tx;sg=-sg}if(Math.abs(cr)<sw*sw*.02)sg=null;out[l.k]={x:tx,y:ty,sg}}};
+ doPair(['armL','armR'],d.sh,d.el,d.wr,B.trackArms);
+ const legScale=(k)=>{const L=LIMBS[k];return toS(W.torso.transformPoint(new DOMPoint(P[L.u].pivot.x,P[L.u].pivot.y)))};
+ doPair(['legL','legR'],d.hp,d.kn,d.an,B.trackLegs);
+ if(B.trackArms){const l=d.sh[0].x<d.sh[1].x?d.sh[0]:d.sh[1],r=l===d.sh[0]?d.sh[1]:d.sh[0];out.__lean=clamp(Math.atan2(r.y-l.y,r.x-l.x),-.5,.5)*(mir?-1:1)}
+ return out}
+
 /* ---------- view & render ---------- */
 function fit(){const w=wrap.clientWidth,h=wrap.clientHeight;view.s=Math.min(w,h)/DOC*.94;view.x=(w-DOC*view.s)/2;view.y=(h-DOC*view.s)/2}
 function zoomAt(f,cx,cy){const ns=clamp(view.s*f,.15,8);view.x=cx-(cx-view.x)*ns/view.s;view.y=cy-(cy-view.y)*ns/view.s;view.s=ns}
@@ -1457,16 +1552,18 @@ function drawBones(c){
    c.beginPath();c.moveTo(F_.cornerL.x,F_.cornerL.y);c.lineTo(F_.cornerR.x,F_.cornerR.y);c.setLineDash([5*lw,4*lw]);c.stroke();c.setLineDash([]);
    for(const[n]of FACEPTS){const q=facePt(n),small=n.length===5;c.fillStyle=rigDrag&&rigDrag.fp===n?'#14a395':'#ff5a36';c.beginPath();c.arc(q.x,q.y,(small?5:8)*lw*1.2,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=2*lw;c.stroke()}
    if(rigDrag&&rigDrag.fp){const q=facePt(rigDrag.fp);c.font=(14*lw)+'px Outfit,sans-serif';c.fillStyle='#ff5a36';c.fillText(FACEPTS.find(x=>x[0]===rigDrag.fp)[1],q.x+14*lw,q.y-12*lw)}}
-  for(const r of ROLES){if(BODY.has(r.id)||r.internal)continue;const p=P[r.id];if(!p.pivot)continue;const rr=7*lw;c.fillStyle='#fff';c.strokeStyle='#14a395';c.lineWidth=3*lw;c.beginPath();c.rect(p.pivot.x-rr,p.pivot.y-rr,rr*2,rr*2);c.fill();c.stroke()}
+  drawCustomBones(c,lw);
+  for(const r of ROLES){if(BODY.has(r.id)||r.internal||r.custom)continue;const p=P[r.id];if(!p.pivot)continue;const rr=7*lw;c.fillStyle='#fff';c.strokeStyle='#14a395';c.lineWidth=3*lw;c.beginPath();c.rect(p.pivot.x-rr,p.pivot.y-rr,rr*2,rr*2);c.fill();c.stroke()}
   return}
  const lw=1/view.s;
- for(const r of ROLES){const p=P[r.id];if(!p.pivot)continue;const par=r.parent&&P[r.parent].pivot?P[r.parent].pivot:null;
+ for(const r of ROLES){const p=P[r.id];if(!p.pivot||r.custom)continue;const par=r.parent&&P[r.parent].pivot?P[r.parent].pivot:null;
   if(par&&r.kind==='bone'){c.strokeStyle='rgba(20,163,149,.85)';c.lineWidth=4*lw;c.beginPath();c.moveTo(par.x,par.y);c.lineTo(p.pivot.x,p.pivot.y);c.stroke()}
   if(r.kind==='bone'&&p.tip&&!ROLES.some(q=>q.parent===r.id&&q.kind==='bone'&&P[q.id].pivot)){c.setLineDash([5*lw,4*lw]);c.strokeStyle='rgba(20,163,149,.6)';c.lineWidth=2*lw;c.beginPath();c.moveTo(p.pivot.x,p.pivot.y);c.lineTo(p.tip.x,p.tip.y);c.stroke();c.setLineDash([])}}
- for(const r of ROLES){const p=P[r.id];if(!p.pivot)continue;const rr=(r.kind==='feature'?6:9)*lw*1.2;
+ for(const r of ROLES){const p=P[r.id];if(!p.pivot||r.custom)continue;const rr=(r.kind==='feature'?6:9)*lw*1.2;
   c.fillStyle=rigDrag&&rigDrag.id===r.id?'#ff5a36':'#fff';c.strokeStyle='#14a395';c.lineWidth=3*lw;c.beginPath();
   if(r.kind==='feature')c.rect(p.pivot.x-rr,p.pivot.y-rr,rr*2,rr*2);else c.arc(p.pivot.x,p.pivot.y,rr,0,TAU);c.fill();c.stroke()}
-}
+
+ drawCustomBones(c,lw)}
 function grabPoint(k,W){const L=LIMBS[k];if(L.e&&P[L.e].cen)return W[L.e].transformPoint(new DOMPoint(P[L.e].cen.x,P[L.e].cen.y));const e=restEff(k);return W[L.l].transformPoint(new DOMPoint(e.x,e.y))}
 
 /* ---------- pointer input ---------- */
@@ -1487,11 +1584,13 @@ stage.addEventListener('pointerdown',e=>{
  if(S.mode==='animate'){animDown(mirrorPt(pt),e);return}
  if(S.mode==='draw')toolDown(pt,e);
  else if(S.mode==='rig'){let best=null,bd=22/view.s;
+  if(placeBone){placeBone=false;$('#cb-add').classList.remove('pri');addBoneAt(pt);return}
+  if(!(PUP.photo&&VIEWS[vSel]&&VIEWS[vSel].mirror)){let cbb=null,cbd=18/view.s;for(const c of CB){const q=P[c.id];if(!q||!q.pivot)continue;for(const[end,pp]of[['t',q.tip],['h',q.pivot]]){const d=dist(pt,pp);if(d<cbd){cbd=d;cbb={cb:c.id,end}}}}if(cbb){rigDrag={...cbb,pid:e.pointerId};return}}
   if(PUP.photo&&VIEWS[vSel]&&VIEWS[vSel].mirror){toast('This view is a mirror. Edit '+VIEWS[VIEWS[vSel].src].name+' instead.');return}
   if(PUP.photo&&PUP.face){let fb=null,fd=16/view.s;for(const[n]of FACEPTS){const d=dist(pt,facePt(n));if(d<fd){fd=d;fb=n}}if(fb){rigDrag={fp:fb,pid:e.pointerId};return}}
   if(PUP.photo&&PUP.joints){for(const k of JN){const d=dist(pt,PUP.joints[k]);if(d<bd){bd=d;best=k}}if(best){rigDrag={j:best,pid:e.pointerId};return}}
   for(const r of ROLES){const p=P[r.id];if(!p.pivot||(PUP.photo&&BODY.has(r.id)))continue;const d=dist(pt,p.pivot);if(d<bd){bd=d;best=r.id}}
-  if(best)rigDrag={id:best,pid:e.pointerId};else gest={pan:true,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y}}
+  if(best)rigDrag={id:best,pid:e.pointerId};else{gest={pan:true,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};startLongPress(e)}}
  else{
   const mp=mirrorPt(pt);if(lastW)for(const k in LIMBS){if(!limbReady(k)||LT[k].drag)continue;const g=grabPoint(k,lastW);if(dist(mp,g)<60){
    const L=LIMBS[k],e2=restEff(k);const wp=lastW[L.e&&P[L.e].pivot?L.e:L.l].transformPoint(new DOMPoint(e2.x,e2.y));
@@ -1508,7 +1607,7 @@ stage.addEventListener('pointermove',e=>{
  if(S.mode==='photo'){if(PH.stroke&&PH.stroke.pid===e.pointerId){if(PH.tool==='lasso'){const l=PH.lasso[PH.lasso.length-1];if(dist(l,pt)>2)PH.lasso.push(pt)}else if(PH.stroke.last){photoBrush(PH.stroke.last,pt);PH.stroke.last=pt}}return}
  if(S.mode==='animate'){animMove(mirrorPt(pt),e);return}
  if(S.mode==='draw'){if(st){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ce of(evs.length?evs:[e]))toolMove(toDoc(ce),ce)}}
- else if(S.mode==='rig'){if(rigDrag&&rigDrag.pid===e.pointerId){const q={x:clamp(pt.x,0,DOC),y:clamp(pt.y,0,DOC)};if(rigDrag.fp)setFacePt(rigDrag.fp,q);else if(rigDrag.j){PUP.joints[rigDrag.j]=q;applyPhotoRig()}else P[rigDrag.id].pivot=q}}
+ else if(S.mode==='rig'){if(rigDrag&&rigDrag.pid===e.pointerId){const q={x:clamp(pt.x,0,DOC),y:clamp(pt.y,0,DOC)};if(rigDrag.cb){const c=CB.find(x=>x.id===rigDrag.cb);if(c){const ps=cbPos(c);ps[rigDrag.end]=q;applyCustomBones()}}else if(rigDrag.fp)setFacePt(rigDrag.fp,q);else if(rigDrag.j){PUP.joints[rigDrag.j]=q;applyPhotoRig()}else P[rigDrag.id].pivot=q}}
  else{let used=false;for(const k in LT){const T=LT[k];if(T.drag&&T.drag.pid===e.pointerId){const mp=mirrorPt(pt);T.x=mp.x+T.drag.ox;T.y=mp.y+T.drag.oy;used=true}}
   if(!used&&(e.pointerType==='mouse'||e.pointerType==='pen'||pp)){F.look=pt;F.lookAt=performance.now()}}
 });
@@ -1516,12 +1615,13 @@ const endPtr=e=>{ptrs.delete(e.pointerId);
  if(gest){if(ptrs.size<2&&!gest.pan)gest=null;else if(gest.pan&&!ptrs.size)gest=null;return}
  if(S.mode==='photo'){if(PH.stroke&&PH.stroke.pid===e.pointerId){if(PH.tool==='lasso'){if(PH.lasso.length>8){PH.lassoDone=true;toast('Loop drawn. Tap Auto cut out.')}else PH.lasso=[]}PH.stroke=null}return}
  if(S.mode==='draw')toolUp();
- else if(S.mode==='rig'){if(rigDrag){if(rigDrag.fp)buildFace();rigDrag=null;meshDirty=true;scheduleSave()}}
+ else if(S.mode==='rig'){endLongPress();if(rigDrag){if(rigDrag.cb)invalidateBones();if(rigDrag.fp)buildFace();rigDrag=null;meshDirty=true;scheduleSave()}}
  else if(S.mode==='animate')animUp(e);
  else for(const k in LT)if(LT[k].drag&&LT[k].drag.pid===e.pointerId)LT[k].drag=null;
 };
 stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
 stage.addEventListener('pointerleave',()=>{hover=null});
+stage.addEventListener('pointermove',moveLongPress);stage.addEventListener('pointercancel',endLongPress);
 stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();
  if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);else{view.x-=e.deltaX;view.y-=e.deltaY}},{passive:false});
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
@@ -1561,7 +1661,10 @@ $('#smooth').addEventListener('input',e=>{S.smooth=e.target.value/100;$('#smooth
 $('#tol').addEventListener('input',e=>{S.tol=+e.target.value;$('#tolo').textContent=e.target.value});
 const bind=(id,obj,key,fn)=>$(id).addEventListener('change',e=>{obj[key]=e.target.checked;fn&&fn()});
 bind('#o-pressure',S,'pressure');bind('#o-mirror',S,'mirror');bind('#o-pencil',S,'pencil');bind('#o-dim',S,'dim');bind('#o-fillshape',S,'fillShape');bind('#o-sample',S,'sample');bind('#o-onion',S,'onion');bind('#o-bones',S,'bones');
-bind('#b-blink',B,'blink');bind('#b-breathe',B,'breathe');bind('#b-hair',B,'hair');bind('#b-spring',B,'spring');bind('#b-handles',B,'handles');bind('#b-mirror',B,'camMirror');bind('#b-turn',B,'turn');
+bind('#b-blink',B,'blink');bind('#b-breathe',B,'breathe');bind('#b-hair',B,'hair');bind('#b-spring',B,'spring');bind('#b-handles',B,'handles');bind('#b-mirror',B,'camMirror');bind('#b-turn',B,'turn');bind('#b-tarms',B,'trackArms');bind('#b-tlegs',B,'trackLegs');
+$('#cb-add').onclick=()=>{placeBone=!placeBone;$('#cb-add').classList.toggle('pri',placeBone);if(placeBone){if(S.mode!=='rig')setMode('rig');toast('Tap where the new bone should start.')}};
+$('#cb-list').addEventListener('click',e=>{const r=e.target.closest('[data-cbr]');if(r){renameBone(r.dataset.cbr);return}const x=e.target.closest('[data-cbx]');if(x)deleteBone(x.dataset.cbx)});
+$('#cb-list').addEventListener('change',e=>{const d=e.target.closest('[data-cbd]');if(d){const c=CB.find(q=>q.id===d.dataset.cbd);if(c){c.dangle=d.checked;scheduleSave()}}});
 
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 function renderLayers(){
@@ -1611,7 +1714,7 @@ function setMode(m){if(rec)toggleRec();if(play)stopPlay();F.view=null;F.vfrom=nu
  if(m!=='draw')abortStroke();
  if(m!=='animate'&&anim.playing)playAnim(false);
  if(m==='rig'||m==='perform'||m==='animate'){if(!autoRig(true)&&m!=='rig')toast('Draw at least a torso first.');for(const k in LT)LT[k].on=false}
- if(m==='animate')renderAnimPanel();if(m==='rig'||m==='photo'){renderFaceBox();renderViews()}if(m==='animate'||m==='perform'||m==='photo')requestAnimationFrame(()=>requestAnimationFrame(fit));
+ if(m==='animate')renderAnimPanel();if(m==='rig'||m==='photo'){renderFaceBox();renderViews();renderCBList()}if(m==='animate'||m==='perform'||m==='photo')requestAnimationFrame(()=>requestAnimationFrame(fit));
  renderRigList();updateHud();requestAnimationFrame(()=>{lastW_=0;sizeStage()})}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
 $('#autorig').onclick=()=>autoRig(false);
@@ -1707,8 +1810,9 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{});
 
 /* ---------- menu bar, dialogs and saved projects ---------- */
-const APP_VERSION='0.6.0';
+const APP_VERSION='0.7.0';
 const CHANGES=[
+ ['0.7.0',['Webcam body tracking: your arms and legs move the puppet\'s, and leaning tilts its body (on your own site, not inside Claude)','Right-click the stage in Rig (press and hold on iPad) to add a bone anywhere','Extra bones bend the drawing or photo around them, can swing in Perform, and get their own rows in Animate']],
  ['0.6.0',['File, Edit, View and Help menus','Saved projects in the app: New, Open, Save, Save as, Rename','Asks before throwing away unsaved changes','Keyboard shortcuts for Save and Open','The bull example was removed; the demo character opens instead']],
  ['0.5.1',['Renamed to Puppetwerx']],
  ['0.5.0',['Multi-view photo puppets that turn around','Mirror a view to make the missing side','View row in Animate']],
@@ -1753,7 +1857,7 @@ async function doOpen(){let list=[];try{list=await libList()}catch(e){}
    const d=e.target.closest('[data-del]');if(d){if(arm!==d.dataset.del){arm=d.dataset.del;d.textContent='Tap again';return}await idbDel(META+arm);await idbDel(PROJ+arm);if(proj.id===arm){proj.id=null;markDirty()}d.closest('.pcard').remove();toast('Deleted')}}}});
  if(!v)return;if(v==='file'){if(await confirmDiscard())$('#f-proj').click();return}
  if(v.startsWith('id:')){if(await confirmDiscard())openFromLibrary(v.slice(3))}}
-function resetPuppet(){PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;anim.tracks={};anim.f=0;for(const r of ROLES)resetFrames(P[r.id]);
+function resetPuppet(){clearCustom();PUP.photo=false;PUP.img=null;PUP.joints=null;PUP.face=null;VIEWS.length=0;vSel=0;curView=0;anim.tracks={};anim.f=0;for(const r of ROLES)resetFrames(P[r.id]);
  for(const r of ROLES){updateInk(P[r.id]);touch(P[r.id]);P[r.id].pivot=null;P[r.id].visible=true}refreshVisInk();rigged=false;takes.length=0;selTake=-1;U.length=R.length=0;undoBtns()}
 function afterNew(name){proj.id=null;proj.name=name||'Untitled puppet';renderLayers();renderTakes();renderRigList();scheduleSave();proj.dirty=false;updateTitle()}
 async function newBlank(){if(!await confirmDiscard())return;resetPuppet();afterNew();setMode('draw');toast('Blank puppet ready. Start with the torso.')}

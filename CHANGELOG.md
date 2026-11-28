@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 (2026-11-28)
+- Webcam body tracking: your arms and legs move the puppet's, and leaning tilts its body. Works on your own site; the camera is blocked inside Claude
+- Right-click the stage in Rig (press and hold on iPad), or use + Add bone, to add a bone anywhere
+- Extra bones bend the drawing or photo around them, can swing in Perform, and get their own rows in Animate
+
 ## 0.6.0 (2026-11-28)
 - File, Edit, View and Help menus
 - Saved projects in the app: New, Open (with pictures), Save, Save as, Rename
