@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 (2026-11-28)
+- Fixed: camera body tracking never loaded because of a bug in how the trackers were set up. Your arms now drive the puppet's arms
+- The puppet copies the angle of your upper arms and forearms, so its arms match yours whatever its size
+- Hand and foot rings show the camera link: solid green when the camera is driving that limb, dashed red when it cannot see it. The stage label says what the camera sees
+- Feet stay planted: the body leans and tilts from the ankles instead of sliding, and foot bones are added automatically to keep each foot flat on the floor
+- Photo mouths: nine lip dots (top of the upper lip, where the lips meet, bottom of the lower lip) so the jaw and upper lip follow the real mouth shape. Optional upper teeth, and a button to re-fit the dots
+- Layers palette beside the stage in Draw, so you always see which layer you are drawing on
+
 ## 0.10.0 (2026-11-28)
 - Bone guide while drawing: a faint skeleton shows where each bone sits, and the part you are drawing is highlighted (Draw options, Show bones while drawing)
 - Body leans from the feet when you move sideways, with the feet staying planted (Behaviours)

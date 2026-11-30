@@ -10,6 +10,7 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 - Eight brushes: ink pen, pencil, marker, paint, airbrush, watercolour, charcoal and calligraphy
 - Eraser, smudge, fill, line, rectangle, ellipse, eyedropper and move
 - Apple Pencil pressure, smoothing, mirror symmetry, onion skin, undo and redo
+- A layers palette beside the stage shows every part, with the one you are drawing on highlighted
 - A bone guide shows the skeleton while you draw, so you can draw each part over its bone
 - Every body part is a symbol with its own frames, for hand poses, expressions and mouth shapes
 
@@ -24,7 +25,7 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 **Photo puppets**
 - Cut a puppet out of a photo with a loop, auto cut out, and Keep, Remove and Magic erase brushes
 - Joints are found automatically and can be dragged into place
-- The jaw opens for lip sync and eyelids blink, drawn over the photo
+- The jaw opens for lip sync and eyelids blink, drawn over the photo. Lip dots around the upper lip, the line where the lips meet and the lower lip shape the moving parts to the real mouth
 - Several views (front, 3/4, side, back) so the puppet can turn around. Missing sides can be mirrored
 
 **Perform**
@@ -32,7 +33,8 @@ Puppetwerx is one HTML file. It has no build step and no server, and your work i
 - Triggers for wave, jump, nod, surprise, shrug, talk, turn around and spin
 - Lip sync from an audio file or the microphone, with a Mouth shapes window for building phonemes and in-betweens
 - Webcam tracking of your face and body: head, blinks, brows, gaze and mouth, plus arms, legs and lean
-- Feet stay planted and the body leans from the ankles when you move sideways
+- Feet stay planted and flat, and the body leans from the ankles when you move sideways
+- Hand and foot rings turn green when the camera is driving that limb
 - A pose library: save body and hand poses and hold them live with Shift+1 to 9
 - Record takes and export them as video with sound
 
